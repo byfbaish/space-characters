@@ -4,13 +4,13 @@ import os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SRC = os.path.join(ROOT, "src")
-FILES = ["00_head.js", "10_helpers.js", "20_humanoid.js", "30_quadruped.js", "40_spirit.js", "50_mech.js", "55_qwen.js", "60_runtime.js"]
+FILES = ["00_head.js", "10_helpers.js", "20_humanoid.js", "30_quadruped.js", "40_spirit.js", "50_mech.js", "55_qwen.js", "56_qwen_chibi.js", "60_runtime.js"]
 OUT = os.path.join(ROOT, "space-actors.js")
 
 header = """/*!
- * SpaceActors v1.2.0
+ * SpaceActors v1.3.0
  * Reusable procedural 3D character library for Three.js (r158).
- * Archetypes: humanoid / quadruped / spirit / mech / qwen (fan tribute).
+ * Archetypes: humanoid / quadruped / spirit / mech / qwen / qwenChibi (fan tribute).
  * MIT License. Built by byfbaish.
  * Runtime usage: SpaceActors.createLibrary({ THREE, scene, camera, renderer, bubbleRoot })
  */

@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  var VERSION = '1.2.0';
+  var VERSION = '1.3.0';
   var TYPE = 'space-actors';
   var THREE_PIN = '0.158.0';
 
@@ -101,6 +101,13 @@
       actions: COMMON_ACTIONS.concat(['fan', 'curtsy', 'spin', 'sip', 'wink']),
       extras: ['fan', 'curtsy', 'spin', 'sip', 'wink'],
       height: 1.70
+    },
+    qwenChibi: {
+      id: 'qwenChibi', name: '千问大小姐·Q版', code: 'CHIBI · Q-06', title: 'Q版限定', tag: 'Q版 / CHIBI TRIBUTE',
+      desc: '千问大小姐 Q 版程序化致敬：约 2.2 头身、圆脸大眼、蓝紫长卷发、斜戴青花小帽与白色大蝴蝶结、白裙藏蓝大袖、蓝裙白围裙、折扇与千金锦囊。非官方作品。',
+      actions: COMMON_ACTIONS.concat(['fan', 'curtsy', 'spin', 'sip', 'wink']),
+      extras: ['fan', 'curtsy', 'spin', 'sip', 'wink'],
+      height: 1.30
     }
   };
 

@@ -66,6 +66,7 @@
   .char-btn.is-active .char-idx { color: var(--accent); }
   .char-name { font-family: var(--serif); font-weight: 600; font-size: 15px; letter-spacing: .02em; }
   .char-name small { font-family: var(--mono); font-weight: 400; font-size: 9px; letter-spacing: .08em; margin-left: 7px; color: rgba(240, 235, 226, .35); }
+  .char-name-m { display: none; }
   .char-role { font-size: 10px; color: rgba(240, 235, 226, .38); letter-spacing: .05em; }
   .char-btn.is-active .char-role { color: rgba(232, 176, 108, .82); }
 
@@ -152,14 +153,15 @@
     .eyebrow { display: none; }
     .hero h1 { margin: 0 0 0; font-size: 25px; line-height: 1.25; letter-spacing: -.02em; max-width: 250px; }
     .lede { display: none; }
-    .roster { margin-top: 11px; flex-direction: row; gap: 5px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .roster { margin-top: 11px; flex-direction: row; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
     .roster::-webkit-scrollbar { display: none; }
-    .char-btn { flex: 1 0 64px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 7px 7px 8px; border-radius: 11px; }
+    .char-btn { flex: 1 0 55px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 7px 6px 8px; border-radius: 11px; }
     .char-btn.is-active::before { left: 9px; right: 9px; top: auto; bottom: -1px; width: auto; height: 2px; }
     .char-idx { display: none; }
-    .char-name { font-size: 12.5px; white-space: nowrap; }
+    .char-name { display: none; }
+    .char-name-m { display: inline; font-family: var(--serif); font-weight: 600; font-size: 13px; letter-spacing: .02em; white-space: nowrap; }
     .char-name small { display: none; }
-    .char-role { font-size: 8.5px; white-space: nowrap; }
+    .char-role { display: none; }
     .active-info { margin-top: 9px; padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .active-head, .active-desc { display: none; }
     .palette-row { margin: 0; width: 100%; justify-content: flex-start; gap: 8px; }
@@ -193,14 +195,14 @@
       </div>
       <div>
         <div class="brand-name">SPACE ACTORS</div>
-        <div class="brand-sub">可复用角色库 · v1.2.0</div>
+        <div class="brand-sub">可复用角色库 · v1.3.0</div>
       </div>
     </header>
 
     <section class="hero">
-      <p class="eyebrow">4 NEUTRAL TEMPLATES + 1 TRIBUTE</p>
+      <p class="eyebrow">4 NEUTRAL TEMPLATES + 2 TRIBUTES</p>
       <h1>会走进任何 <em>Space</em> 的角色。</h1>
-      <p class="lede">一套统一接口，四种中性原型，外加一位限定还原的「千问大小姐」。全部由代码程序化构建，换皮、换动作、接入场景，不重写角色。</p>
+      <p class="lede">一套统一接口，四种中性原型，外加千问大小姐的写实还原与 Q 版两个限定形象。全部由代码程序化构建，换皮、换动作、接入场景，不重写角色。</p>
     </section>
 
     <nav class="roster" id="roster" aria-label="角色原型"></nav>
@@ -389,13 +391,14 @@
 
   // ---------- character library ----------
   var layout = {
-    humanoid: { x: -2.78, z: 0.04, ry: 0.16, palette: 'mist', focusY: 0.95, markerY: 2.05, ringScale: 1.0 },
-    quadruped: { x: -1.40, z: 0.24, ry: 0.18, palette: 'ember', focusY: 0.72, markerY: 1.62, ringScale: 1.12 },
-    spirit: { x: 1.40, z: 0.02, ry: -0.14, palette: 'aurora', focusY: 1.02, markerY: 2.1, ringScale: 1.05 },
-    mech: { x: 2.78, z: 0.06, ry: -0.16, palette: 'graphite', focusY: 0.92, markerY: 2.0, ringScale: 1.0 },
-    qwen: { x: 0.0, z: 0.14, ry: 0.06, palette: 'qwen', focusY: 0.95, markerY: 2.02, ringScale: 1.22 }
+    humanoid: { x: -3.05, z: 0.04, ry: 0.16, palette: 'mist', focusY: 0.95, markerY: 2.05, ringScale: 1.0 },
+    quadruped: { x: -1.86, z: 0.24, ry: 0.18, palette: 'ember', focusY: 0.72, markerY: 1.62, ringScale: 1.12 },
+    spirit: { x: 1.86, z: 0.02, ry: -0.14, palette: 'aurora', focusY: 1.02, markerY: 2.1, ringScale: 1.05 },
+    mech: { x: 3.05, z: 0.06, ry: -0.16, palette: 'graphite', focusY: 0.92, markerY: 2.0, ringScale: 1.0 },
+    qwen: { x: -0.68, z: 0.14, ry: 0.06, palette: 'qwen', focusY: 0.95, markerY: 2.02, ringScale: 1.16 },
+    qwenChibi: { x: 0.68, z: 0.16, ry: -0.10, palette: 'qwen', focusY: 0.64, markerY: 1.46, ringScale: 0.92 }
   };
-  var order = ['humanoid', 'quadruped', 'spirit', 'mech', 'qwen'];
+  var order = ['humanoid', 'quadruped', 'spirit', 'mech', 'qwen', 'qwenChibi'];
   var library = SA.createLibrary({ THREE: THREE, scene: scene, camera: camera, renderer: renderer, bubbleRoot: document.getElementById('bubbles') });
   var actors = {};
   var rings = {};
@@ -464,17 +467,19 @@
     quadruped: ['（尾巴轻轻扫过地面）', '嗅到一点新鲜的风。', '（歪头看向你）', '背鞍已经系好了。'],
     spirit: ['这里的灯光很温柔。', '（金环转了一圈）', '我听见远处的回声。', '光会替我记住这一刻。'],
     mech: ['系统在线，随时可以出发。', '扫描完成：空间状态良好。', 'LED 面板闪了一下。', '能量核心运行正常。'],
-    qwen: ['本小姐今日也在营业中，有什么要帮忙的？', '扇子一开，难题退散。', '锦囊里正好有一张奶茶券，要吗？', '叫我大小姐就好。']
+    qwen: ['本小姐今日也在营业中，有什么要帮忙的？', '扇子一开，难题退散。', '锦囊里正好有一张奶茶券，要吗？', '叫我大小姐就好。'],
+    qwenChibi: ['Q版大小姐驾到！', '圆滚滚的我，也装得下整个千问。', '扇子小小，本事大大。', '锦囊里藏着一颗奶茶味的小星星。', '别揉我的脸，发型会乱的！']
   };
-  var reactionCursor = { humanoid: 0, quadruped: 0, spirit: 0, mech: 0, qwen: 0 };
+  var reactionCursor = { humanoid: 0, quadruped: 0, spirit: 0, mech: 0, qwen: 0, qwenChibi: 0 };
 
   function hexCss(num) { var s = num.toString(16); while (s.length < 6) s = '0' + s; return '#' + s; }
 
+  var SHORT_NAMES = { humanoid: '行者', quadruped: '灵兽', spirit: '星灯', mech: '机偶', qwen: '大小姐', qwenChibi: 'Q版' };
   order.forEach(function (kind, i) {
     var a = SA.archetypes[kind];
     var btn = document.createElement('button');
     btn.className = 'char-btn'; btn.type = 'button'; btn.dataset.kind = kind;
-    btn.innerHTML = '<span class="char-idx">0' + (i + 1) + '</span><span class="char-name">' + a.name + '<small>' + a.code.split('·')[0].trim() + '</small></span><span class="char-role">' + a.title + '</span>';
+    btn.innerHTML = '<span class="char-idx">0' + (i + 1) + '</span><span class="char-name">' + a.name + '<small>' + a.code.split('·')[0].trim() + '</small></span><span class="char-name-m">' + (SHORT_NAMES[kind] || a.name) + '</span><span class="char-role">' + a.title + '</span>';
     btn.addEventListener('click', function () { selectActor(actors[kind], true); });
     rosterEl.appendChild(btn);
   });
@@ -553,7 +558,7 @@
     var L = layout[active.kind];
     return {
       tx: active.root.position.x, ty: L.focusY, tz: active.root.position.z,
-      radius: active.kind === 'qwen' ? (mobile ? (aspect < 0.62 ? 6.4 : 5.55) : 4.25) : (mobile ? (aspect < 0.62 ? 6.4 : 5.6) : 4.85), phi: 0.07
+      radius: active.kind === 'qwen' ? (mobile ? (aspect < 0.62 ? 6.4 : 5.55) : 4.25) : (active.kind === 'qwenChibi' ? (mobile ? (aspect < 0.62 ? 5.3 : 4.55) : 3.45) : (mobile ? (aspect < 0.62 ? 6.4 : 5.6) : 4.85)), phi: 0.07
     };
   }
 

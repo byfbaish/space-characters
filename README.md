@@ -2,12 +2,13 @@
 
 **一套可复用的程序化 3D 角色库，为多个 Space 网页提供统一的中性角色模板。**
 
-包含四种中性原型：**人形 / 四足动物 / 悬浮灵体 / 机械体**，以及 v1.1.0 新增的限定还原角色 **千问大小姐（`qwen`，社区同人形象的程序化 3D 致敬）**。全部由代码程序化构建，不依赖 Blender、不加载外部 GLB/贴图，换皮、换动作和接入现有 Three.js 场景都不需要重写角色。
+包含四种中性原型：**人形 / 四足动物 / 悬浮灵体 / 机械体**，以及两个限定致敬角色：**千问大小姐（`qwen`，写实还原）** 与 v1.3.0 新增的 **千问大小姐·Q版（`qwenChibi`，约 2.2 头身）**。全部由代码程序化构建，不依赖 Blender、不加载外部 GLB/贴图，换皮、换动作和接入现有 Three.js 场景都不需要重写角色。
 
 - 在线演示（GitHub Pages）：<https://byfbaish.github.io/space-characters/>
 - 千问大小姐直达（聚焦视图）：<https://byfbaish.github.io/space-characters/qwen.html> （或 `index.html?focus=qwen`）
+- 千问大小姐·Q版直达：<https://byfbaish.github.io/space-characters/chibi.html> （或 `index.html?focus=qwenChibi`）
 - 仓库：<https://github.com/byfbaish/space-characters>
-- 版本：`v1.2.0`
+- 版本：`v1.3.0`
 - Three.js 固定版本：`r158`（`0.158.0`，UMD）
 
 ---
@@ -16,8 +17,8 @@
 
 | 能力 | 说明 |
 | --- | --- |
-| 五种角色 | `humanoid` 行者、`quadruped` 灵兽、`spirit` 星灯、`mech` 机偶、`qwen` 千问大小姐（限定还原） |
-| 高密度程序化建模 | 写实 PBR 材质、外露关节、服装/鞍具/纱幕/机甲分件、手指、面部与 LED 表情；千问大小姐约 13 万三角面、500+ 分件 |
+| 六种角色 | `humanoid` 行者、`quadruped` 灵兽、`spirit` 星灯、`mech` 机偶、`qwen` 千问大小姐（写实还原）、`qwenChibi` 千问大小姐·Q版（Q版致敬） |
+| 高密度程序化建模 | 写实 PBR 材质、外露关节、服装/鞍具/纱幕/机甲分件、手指、面部与 LED 表情；千问大小姐约 13 万三角面、500+ 分件；Q 版约 8.3 万三角面、260+ 分件 |
 | 统一动作接口 | 20 个通用动作 + 各原型 3–5 个专属动作，语义一致、自动适配置换 |
 | 中性模板换皮 | 5 套内置调色板（晨雾 / 余烬 / 极光 / 石墨 / 青花）；所有主色、辅色、金属、发光材质随 palette 联动更新；千问的青花白裙与纹样为固定材质，不会因换皮被染色 |
 | 场景实体 | 真正的 Three.js `Object3D`：参与遮挡、阴影、地形放置、`Raycaster` 拾取，可移动、转向、缩放 |
@@ -87,11 +88,11 @@ canvas.addEventListener('pointerup', (e) => {
 
 ### 3. 本地预览
 
-直接打开 `index.html` 即可（经典脚本，无 CORS 依赖）。演示页包含：五角色同台展台（千问大小姐居中）、单角色聚焦、25 个动作实验、换皮、点击反应与气泡、拖动/滚轮/双指缩放。`?focus=<kind>` 可直接聚焦指定角色（`qwen.html` 是 `?focus=qwen` 的短入口）。
+直接打开 `index.html` 即可（经典脚本，无 CORS 依赖）。演示页包含：六角色同台展台（千问大小姐与 Q 版居中）、单角色聚焦、25 个动作实验、换皮、点击反应与气泡、拖动/滚轮/双指缩放。`?focus=<kind>` 可直接聚焦指定角色（`qwen.html` / `chibi.html` 分别是 `?focus=qwen` / `?focus=qwenChibi` 的短入口）。
 
 ---
 
-## 五种角色
+## 六种角色
 
 | id | 名称 | 代号 | 定位 | 专属动作（extras） |
 | --- | --- | --- | --- | --- |
@@ -99,7 +100,8 @@ canvas.addEventListener('pointerup', (e) => {
 | `quadruped` | 灵兽 | `STARHOUND · Q-02` | 四足动物：带鞍具与蓬松鬃尾，可巡游、伏卧、被骑乘 | `lie` 伏卧、`tailWag` 摇尾、`sniff` 嗅探 |
 | `spirit` | 星灯 | `LUMINA · S-03` | 悬浮灵体：瓷面、金环、半透明纱幕与光带碎片，靠光色和姿态表达情绪 | `hover` 漂浮、`swirl` 旋绕、`pulse` 脉冲、`gather` 聚散 |
 | `mech` | 机偶 | `KITE · M-04` | 机械体：LED 面屏、外露关节、能量核心、检修背包与踵轮 | `scan` 扫描、`charge` 充能、`armExtend` 伸展、`roll` 滚动 |
-| `qwen` | 千问大小姐 | `DAXIAOJIE · Q-05` | 限定还原：国风少女，蓝紫长卷发、侧戴青花小帽、粗麻花辫、白底立领长裙、藏蓝大袖外袍、折扇、千金锦囊 | `fan` 展扇、`curtsy` 提裙礼、`spin` 旋身、`sip` 品奶茶、`wink` 眨眼 |
+| `qwen` | 千问大小姐 | `DAXIAOJIE · Q-05` | 写实还原：蓝紫长卷发、侧戴青花小帽、粗麻花辫、白底立领长裙、藏蓝大袖外袍、折扇、千金锦囊 | `fan` 展扇、`curtsy` 提裙礼、`spin` 旋身、`sip` 品奶茶、`wink` 眨眼 |
+| `qwenChibi` | 千问大小姐·Q版 | `CHIBI · Q-06` | Q 版致敬：约 2.2 头身、圆脸大眼、蓝紫长卷发与粗麻花辫、斜戴青花贝雷帽（Qwen 徽章 + 白蝴蝶结流苏）、白裙藏蓝大袖、蓝裙白围裙、折扇、千金锦囊、短袜藏蓝鞋 | `fan` 展扇、`curtsy` 提裙礼、`spin` 旋身、`sip` 品奶茶、`wink` 眨眼 |
 
 ### 千问大小姐 · 还原说明与致谢
 
@@ -108,6 +110,14 @@ canvas.addEventListener('pointerup', (e) => {
 - 程序化实现：全部几何、Canvas 贴图与动画由 `src/55_qwen.js` 生成。面部为 **v1.2.0 脸模 v2**：连续参数化头壳（Catmull-Rom 纵向截面 `HEAD_KEYS` + 超椭圆前脸曲面，替代球体+下巴球拼接）与一整张 768×768 统一脸部图集（腮红、半睁紫灰瞳、上下睫毛与双眼皮、柔和眉、鼻影、五种嘴型在同一坐标空间绘制并贴合前脸曲面），支持睁眼 / 闭眼 / 笑眼 / 单眼 wink 与五种嘴型；扇子、锦囊、奶茶杯每帧跟随手腕，`sip` 动作会暂时收起锦囊、举起珍珠奶茶。
 - 姿态与穿模：两片藏蓝大袖披片是挂肩的刚性曲面片，不做布料解算，但 `sit` / `ride` / `curtsy` / `spin` 等姿态会按规则上提、外展并收拢披片（`drapeScale` / `drapeX` / `drapeOut`），避免其插入裙摆或地面；`sit` / `ride` 时裙壳不再随胯部下沉，而是由躯干沉入裙腔，保证下摆和身体不穿地。回归测试对 `sit` / `ride` 的披片包围盒和坐姿整体最低点做了断言。
 - 徽章：帽徽/锦囊徽章使用 Simple Icons 的 Qwen 标志 path（Simple Icons 为 CC0），仅用于致敬标识。
+
+### 千问大小姐·Q版（`qwenChibi`，v1.3.0 新增）
+
+- 定位：同一形象的 **Q 版程序化变体**，独立 builder，不修改写实版 `qwen` 的任何代码；两者共享同一套动作语义（20 通用 + 5 专属）、换皮（`qwen` 青花调色板）、气泡与拾取接口，可在同一 Space 里按场景需要任选一版或同时出场。
+- 参考：社区流传的 Q 版立绘（2 头身左右、圆脸大眼、贝雷帽 + 白蝴蝶结、短裙 + 围裙、折扇与锦囊）。所有几何、Canvas 贴图与表情由 `src/56_qwen_chibi.js` 生成。
+- 造型要点：约 2.2 头身；头部是前脸外露的椭球 + 双层发壳，11 片圆头刘海、两侧长鬓发、11 片后发大波浪卷（独立 `rig.flow` 组做摆动）；脸部为贴合前脸的 1024 统一图集：大紫瞳（渐变 + 放射虹膜纹 + 双高光）、粗上睫毛、腮红与斜线、柔和眉、鼻尖、5 种嘴型，支持睁眼 / 闭眼 / 笑眼 / 眨眼与眉毛倾斜；斜戴藏青贝雷帽（白色蓬松滚边 + 金环 + 大号 Qwen 圆徽 + 白色缎带蝴蝶结与蓝紫流苏）；上身白色立领 + 白色小披肩 + 藏蓝金边大袖 + 胸前蓝蝴蝶结与 Qwen 圆徽章；三层软裙（藏蓝百褶主裙带云纹/回纹贴图 + 白花青花围裙 + 藏蓝金边外裙 + 双层白蕾丝衬裙），裙摆整体挂在腰部 pivot 上；粗麻花辫（11 节交错发团 + 蓝蝴蝶结 + 发尾）；白短袜 + 藏蓝金边鞋；右手折扇（R=0.186 扇面自定义几何 + 淡蓝梅花贴图 + 紫珠蓝穗）、左手 Qwen 锦囊（金链、圆身、蓝带徽章、双流苏）。
+- **软裙坐姿（解决「坐下裙子像刚体」）**：裙子挂在腰部 `rig.skirt` 节点，坐下 / 骑乘时 `scale.y` 压到 0.58 / 0.74、`scale.x/z` 外扩到 1.18 / 1.15，并让躯干下沉进裙腔，双臂外展让折扇与锦囊抬离地面；起身后裙摆弹性回到原比例。`sip` 时锦囊暂时隐藏，双手间出现珍珠奶茶杯（`rig.cup`），吸到一半还会开心地眯眼。回归测试对 `sit` / `ride` 的裙摆压缩比、外扩比、裙摆最低点、整体最低点和恢复比例都有断言。
+- 换皮：与 `qwen` 一样，青花白裙、扇面与脸部图集为固定材质，头发/袖袍等随 palette 联动，默认使用 `qwen` 调色板。
 
 ### 通用动作（20 个）
 
@@ -126,10 +136,10 @@ canvas.addEventListener('pointerup', (e) => {
 
 | 字段 / 方法 | 说明 |
 | --- | --- |
-| `SpaceActors.VERSION` | `'1.2.0'` |
+| `SpaceActors.VERSION` | `'1.3.0'` |
 | `SpaceActors.TYPE` | `'space-actors'` |
 | `SpaceActors.THREE_PIN` | `'0.158.0'` |
-| `SpaceActors.archetypes` | 五种角色元数据（`name` / `code` / `title` / `desc` / `actions` / `extras` / `height`） |
+| `SpaceActors.archetypes` | 六种角色元数据（`name` / `code` / `title` / `desc` / `actions` / `extras` / `height`） |
 | `SpaceActors.palettes` | `{ mist, ember, aurora, graphite, qwen }` 五套调色板；每套含 `name / label / note / primary / secondary / accent / metal / skin / hair / glow / dark / cloth / glass`，`qwen` 另含青花角色专用色键（`robe / ribbon / porcelain / iris / fan / pattern` 等） |
 | `SpaceActors.defaultPalette` | 默认色值表（`DEFAULT_PALETTE`） |
 | `SpaceActors.commonActions` | 20 个通用动作名 |
@@ -213,6 +223,7 @@ src/
   40_spirit.js    buildSpirit
   50_mech.js      buildMech
   55_qwen.js      buildQwen（限定还原 · 千问大小姐）
+  56_qwen_chibi.js buildQwenChibi（Q版 · 千问大小姐，独立 builder）
   60_runtime.js   Actor / createLibrary / createStudioEnvironment / 公开导出 / IIFE 闭合
   build.py        按顺序拼接到根目录 space-actors.js
 ```
@@ -236,13 +247,14 @@ python tests/cdp_demo.py
 
 `tests/cdp_demo.py` 使用 Python 标准库 + 本机 Chrome/Chromium（或 Playwright 缓存的 headless shell）通过 CDP 驱动真实页面，SwiftShader 软件渲染 WebGL，覆盖：
 
-- 五角色生成、包围盒、WebGL 实际渲染几何；
+- 六角色生成、包围盒、WebGL 实际渲染几何；
 - 每个角色的全部 20 个通用动作 + 专属动作：可播放、姿态确实变化、有限动作按时回到 `idle`；
 - 换皮（UI 色板点击 + runtime）与材质颜色同步；
 - 气泡 DOM 投影与自动消失；
 - 动作按钮点击、3D 拾取、拖动环绕、滚轮缩放、聚焦模式隔离；
-- 移动端 390×844：无溢出、无重叠、触摸选择角色、点按角色反应、双指缩放、单指拖动、色板点按；五角色 roster 在手机宽度内全部可见；
-- `?focus=qwen` 深链：聚焦千问大小姐、专属动作芯片、换皮后青花瓷白不被污染、移动端点按「展扇」动作；`sit` / `ride` 披片包围盒高于地面与坐姿整体不穿地断言；并输出近景 / 四分之三 / 背面 / 表情与动作、坐姿与骑乘截图。
+- 移动端 390×844：无溢出、无重叠、触摸选择角色、点按角色反应、双指缩放、单指拖动、色板点按；六角色 roster 在手机宽度内全部可见（移动端使用短名：行者 / 灵兽 / 星灯 / 机偶 / 大小姐 / Q版）；
+- `?focus=qwen` 深链：聚焦千问大小姐、专属动作芯片、换皮后青花瓷白不被污染、移动端点按「展扇」动作；`sit` / `ride` 披片包围盒高于地面与坐姿整体不穿地断言；并输出近景 / 四分之三 / 背面 / 表情与动作、坐姿与骑乘截图；
+- `?focus=qwenChibi` 深链（桌面 + 移动端）：聚焦 Q 版、专属动作、近景 / 脸部 / 四分之三 / 背面与展扇、提裙礼、旋身、品奶茶、眨眼、挥手、开心截图；`sit` / `ride` 软裙压缩比、裙摆不穿地、动作结束后裙摆恢复断言；换皮与恢复断言；脸部图集捕获。
 
 截图默认输出到系统临时目录 `space_characters/`。可通过环境变量 `CHROME_PATH` 指定浏览器路径。
 
@@ -273,6 +285,7 @@ python tests/cdp_demo.py
 space-characters/
 ├── index.html            交互演示页（桌面 + 移动端）
 ├── qwen.html             千问大小姐聚焦入口（跳转 index.html?focus=qwen）
+├── chibi.html            千问大小姐·Q版聚焦入口（跳转 index.html?focus=qwenChibi）
 ├── space-actors.js       构建产物：单文件角色库（IIFE → window.SpaceActors）
 ├── vendor/three.min.js   Three.js r158 UMD（演示页用）
 ├── src/                  分段源码 + build.py
@@ -285,4 +298,4 @@ space-characters/
 
 代码部分：MIT © 2026 byfbaish。
 
-「千问大小姐 / 千问娘」原始角色设计归原作者 ZipZipPipe 所有，以 CC BY-NC-SA 4.0 开放二创；本仓库的 `qwen` 角色为非官方同人致敬，相关内容不用于商业用途。Qwen 名称与标志为其权利人资产，本仓库仅在致敬徽章中引用 Simple Icons（CC0）提供的矢量 path，不代表官方合作或授权。
+「千问大小姐 / 千问娘」原始角色设计归原作者 ZipZipPipe 所有，以 CC BY-NC-SA 4.0 开放二创；本仓库的 `qwen` 与 `qwenChibi` 角色均为非官方同人致敬，相关内容不用于商业用途。Qwen 名称与标志为其权利人资产，本仓库仅在致敬徽章中引用 Simple Icons（CC0）提供的矢量 path，不代表官方合作或授权。

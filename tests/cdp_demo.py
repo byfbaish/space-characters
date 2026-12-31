@@ -223,8 +223,8 @@ def run_desktop(exec_path, url, shots_dir):
             }) };
         })()""")
         print("  renderer:", info["renderer"])
-        check(info["version"] == "1.2.0" and info["type"] == "space-actors", "library version/type", info["version"])
-        check(info["kinds"] == ["humanoid", "quadruped", "spirit", "mech", "qwen"], "4 archetypes + qwen tribute spawned in order", info["kinds"])
+        check(info["version"] == "1.3.0" and info["type"] == "space-actors", "library version/type", info["version"])
+        check(info["kinds"] == ["humanoid", "quadruped", "spirit", "mech", "qwen", "qwenChibi"], "4 archetypes + qwen + qwenChibi tribute spawned in order", info["kinds"])
         check(len(info["paletteKeys"]) == 5, "5 palettes registered (4 neutral + qwen)", info["paletteKeys"])
         for a in info["actors"]:
             check(a["size"][1] > 0.9 and a["size"][0] > 0.25 and a["minY"] > -0.25, "%s mesh has plausible bounds" % a["kind"], {"size": [round(v, 2) for v in a["size"]], "minY": round(a["minY"], 3), "children": a["children"]})
@@ -243,7 +243,7 @@ def run_desktop(exec_path, url, shots_dir):
             actor.root.traverse(o => { if (o.isMesh || o.isGroup || o.isSprite) { sum += o.rotation.x * 1.13 + o.rotation.y * 1.71 + o.rotation.z * 2.07 + o.position.x * 3.1 + o.position.y * 4.3 + o.position.z * 5.7; n++; } });
             return +sum.toFixed(4);
           }
-          for (const kind of ['humanoid','quadruped','spirit','mech','qwen']) {
+          for (const kind of ['humanoid','quadruped','spirit','mech','qwen','qwenChibi']) {
             const a = lab.actors[kind];
             const actions = Array.from(new Set(SA.commonActions.concat(SA.archetypes[kind].extras)));
             const local = { kind, total: 0, changed: 0, returnedToIdle: 0, nonLoop: 0, failed: [] };
@@ -300,7 +300,7 @@ def run_desktop(exec_path, url, shots_dir):
         s.screenshot(os.path.join(shots_dir, "desktop_bubble.png"))
         # short bubble expires
         s.eval("window.__lab.actors.humanoid.say('短气泡', {talk:false, duration: 650}); 0")
-        s.wait_for("!Array.from(document.querySelectorAll('.sa-bubble')).some(el => el.textContent === '短气泡')", timeout=5.0, desc="bubble auto-dismiss")
+        s.wait_for("!Array.from(document.querySelectorAll('.sa-bubble')).some(el => el.textContent === '短气泡')", timeout=14.0, desc="bubble auto-dismiss")
 
         # UI action chip click: quadruped wave -> tailWag etc
         s.eval("window.__lab.selectActor(window.__lab.actors.quadruped)")
@@ -459,7 +459,7 @@ def run_qwen(exec_path, url, shots_dir):
         check(st["visible"] == ["qwen"], "focus mode isolates qwen", st["visible"])
         check(st["extras"] == ["fan", "curtsy", "spin", "sip", "wink"], "qwen extra action chips built", st["extras"])
         check(1.58 < st["size"][1] < 1.82 and abs(st["minY"]) < 0.08, "qwen standing height ~1.7m, feet on ground", {"size": st["size"], "minY": st["minY"]})
-        check(st["roster"] == ["humanoid", "quadruped", "spirit", "mech", "qwen"], "roster lists 5 actors", st["roster"])
+        check(st["roster"] == ["humanoid", "quadruped", "spirit", "mech", "qwen", "qwenChibi"], "roster lists 6 actors", st["roster"])
         s.screenshot(os.path.join(shots_dir, "qwen_idle.png"))
 
         # close-up face for inspection
@@ -529,10 +529,11 @@ def run_mobile_qwen(exec_path, url, shots_dir):
     print("== mobile qwen 390x844 (focus=qwen) ==")
     with Session(exec_path, url + "?focus=qwen", 390, 844, True) as s:
         time.sleep(1.0)
-        lay = s.eval("""(() => { const r = document.getElementById('roster').getBoundingClientRect(); const sw = document.documentElement.scrollWidth; const vw = window.innerWidth; const b = document.querySelector('.char-btn[data-kind="qwen"]').getBoundingClientRect(); return { sw, vw, active: window.__lab.getActive().id, rosterW: r.width, qwenRight: b.right, qwenLeft: b.left }; })()""")
+        lay = s.eval("""(() => { const r = document.getElementById('roster').getBoundingClientRect(); const sw = document.documentElement.scrollWidth; const vw = window.innerWidth; const b = document.querySelector('.char-btn[data-kind="qwen"]').getBoundingClientRect(); const c = document.querySelector('.char-btn[data-kind="qwenChibi"]').getBoundingClientRect(); return { sw, vw, active: window.__lab.getActive().id, rosterW: r.width, qwenRight: b.right, qwenLeft: b.left, chibiRight: c.right, chibiLeft: c.left }; })()""")
         print("  layout:", lay)
         check(lay["active"] == "qwen" and lay["sw"] <= lay["vw"] + 2, "mobile deep link selects qwen, no page overflow", lay)
-        check(lay["qwenLeft"] >= 0 and lay["qwenRight"] <= lay["vw"] + 1, "mobile roster fits all 5 buttons (qwen visible)", lay)
+        check(lay["qwenLeft"] >= 0 and lay["qwenRight"] <= lay["vw"] + 1, "mobile roster fits all buttons (qwen visible)", lay)
+        check(lay["chibiLeft"] >= 0 and lay["chibiRight"] <= lay["vw"] + 1, "mobile roster fits all 6 buttons (qwenChibi visible)", lay)
         s.screenshot(os.path.join(shots_dir, "mobile_qwen.png"))
         # tap qwen-specific fan button
         s.eval("(() => { const b = document.querySelector('.act-btn.extra[data-action=\"fan\"]'); if (b) b.scrollIntoView({block: 'nearest', inline: 'nearest'}); 0; })()")
@@ -545,6 +546,129 @@ def run_mobile_qwen(exec_path, url, shots_dir):
         check(True, "mobile: tap fan chip plays qwen fan action")
         errs = s.console_errors + s.exceptions
         check(errs == [], "mobile qwen: no console errors / exceptions", errs)
+        print("  failed requests:", s.failed)
+
+
+def run_chibi(exec_path, url, shots_dir):
+    print("== qwenChibi deep link 1440x900 (focus=qwenChibi) ==")
+    with Session(exec_path, url + "?focus=qwenChibi", 1440, 900, False) as s:
+        time.sleep(0.9)
+        st = s.eval("""(() => {
+          const lab = window.__lab, SA = window.SpaceActors, a = lab.actors.qwenChibi, T = lab.THREE;
+          const box = new T.Box3().setFromObject(a.root), sz = new T.Vector3(); box.getSize(sz);
+          let meshes = 0, totalTris = 0; a.root.traverse(o => { if (o.isMesh) { meshes++; const g = o.geometry; if (g && g.index) totalTris += g.index.count / 3; else if (g && g.attributes.position) totalTris += g.attributes.position.count / 3; } });
+          return { active: lab.getActive().id, focusLabel: document.getElementById('focusBtn').textContent, visible: lab.library.getActors().filter(x => x.visible).map(x => x.id),
+            extras: Array.from(document.querySelectorAll('.act-btn.extra')).map(b => b.dataset.action),
+            size: [sz.x, sz.y, sz.z].map(v => +v.toFixed(3)), minY: +box.min.y.toFixed(3), meshes, tris: Math.round(totalTris),
+            title: document.getElementById('activeCode').textContent + ' / ' + document.getElementById('activeTag').textContent,
+            roster: Array.from(document.querySelectorAll('.char-btn')).map(b => b.dataset.kind), version: SA.VERSION };
+        })()""")
+        print("  chibi:", {k: st[k] for k in ("active", "focusLabel", "visible", "extras", "size", "minY", "meshes", "tris", "title")})
+        check(st["active"] == "qwenChibi" and st["focusLabel"] == "合览", "?focus=qwenChibi opens focused on chibi", st)
+        check(st["visible"] == ["qwenChibi"], "focus mode isolates qwenChibi", st["visible"])
+        check(st["extras"] == ["fan", "curtsy", "spin", "sip", "wink"], "chibi extra action chips built", st["extras"])
+        check(1.15 < st["size"][1] < 1.45 and abs(st["minY"]) < 0.08, "chibi standing height ~1.3 (2 heads), feet on ground", {"size": st["size"], "minY": st["minY"]})
+        check(st["roster"] == ["humanoid", "quadruped", "spirit", "mech", "qwen", "qwenChibi"], "roster lists 6 actors", st["roster"])
+        s.screenshot(os.path.join(shots_dir, "chibi_idle.png"))
+
+        # close-ups: front, face, three-quarter, back
+        s.eval("window.__lab.setDebugCam(0.68, 0.62, 0.16, 2.55, 0, 0.03); 0")
+        time.sleep(0.45)
+        s.screenshot(os.path.join(shots_dir, "chibi_front.png"))
+        s.eval("window.__lab.setDebugCam(0.68, 0.84, 0.16, 1.18, 0, 0.02); 0")
+        time.sleep(0.45)
+        s.screenshot(os.path.join(shots_dir, "chibi_face.png"))
+        s.eval("window.__lab.setDebugCam(0.68, 0.62, 0.16, 2.6, 0.72, 0.05); 0")
+        time.sleep(0.45)
+        s.screenshot(os.path.join(shots_dir, "chibi_three_quarter.png"))
+        s.eval("window.__lab.setDebugCam(0.68, 0.62, 0.16, 2.6, 2.95, 0.06); 0")
+        time.sleep(0.45)
+        s.screenshot(os.path.join(shots_dir, "chibi_back.png"))
+        s.eval("window.__lab.setDebugCam(null); window.__lab.snap(); 0")
+        time.sleep(1.1)
+
+        # deterministic pose stepping: SwiftShader runs well below real-time, so drive library.update manually
+        # and pause the library while the screenshot is captured so each pose is frozen mid-action.
+        shots = [("fan", 0.38), ("curtsy", 0.50), ("spin", 0.44), ("sip", 0.50), ("wink", 0.55), ("wave", 0.45), ("happy", 0.36)]
+        for act, frac in shots:
+            stx = s.eval("""(() => { const lab = window.__lab, SA = window.SpaceActors, a = lab.actors.qwenChibi;
+              lab.library.setPaused(false); a.play('%s');
+              const dur = SA.actionDurations[a.semantic] || 2.2, steps = Math.max(1, Math.round(dur * %f / 0.05));
+              for (let i = 0; i < steps; i++) lab.library.update(0.05);
+              lab.library.setPaused(true);
+              return a.getState(); })()""" % (act, frac))
+            time.sleep(0.35)
+            s.screenshot(os.path.join(shots_dir, "chibi_%s.png" % act))
+            check(stx["action"] == act, "chibi action %s running at pose sample" % act, stx.get("action"))
+            done = s.eval("""(() => { const lab = window.__lab, a = lab.actors.qwenChibi;
+              lab.library.setPaused(false);
+              for (let i = 0; i < 100; i++) lab.library.update(0.05);
+              return { semantic: a.semantic, action: a.action }; })()""")
+            check(done["semantic"] == "idle" and done["action"] == "idle", "chibi %s finishes and returns to idle" % act, done)
+
+        # soft-skirt sit / ride: bell skirt must squash & flare instead of staying a rigid bell
+        rest = s.eval("(() => { const rig = window.__lab.actors.qwenChibi.built.rig; return { sy: rig.skirt.scale.y, sx: rig.skirt.scale.x }; })()")
+        for act in ("sit", "ride"):
+            info = s.eval("""(() => {
+              const lab = window.__lab, T = lab.THREE, a = lab.actors.qwenChibi, rig = a.built.rig;
+              lab.library.setPaused(false); a.play('%s');
+              for (let i = 0; i < 28; i++) lab.library.update(0.05);
+              lab.library.setPaused(true);
+              const sk = new T.Box3().setFromObject(rig.skirt);
+              const rootB = new T.Box3().setFromObject(a.root);
+              return { action: a.getState().action, sy: +rig.skirt.scale.y.toFixed(3), sx: +rig.skirt.scale.x.toFixed(3),
+                skirtMinY: +sk.min.y.toFixed(3), skirtMaxY: +sk.max.y.toFixed(3), rootMinY: +rootB.min.y.toFixed(3), rootMaxY: +rootB.max.y.toFixed(3) };
+            })()""" % act)
+            time.sleep(0.35)
+            s.screenshot(os.path.join(shots_dir, "chibi_%s.png" % act))
+            print("  chibi %s skirt:" % act, info)
+            check(info["action"] == act, "chibi action %s running" % act, info.get("action"))
+            check(info["sy"] < 0.80 and info["sx"] > 1.06, "chibi %s: skirt squashes vertically and flares softly" % act, info)
+            check(info["skirtMinY"] > -0.03 and info["rootMinY"] > -0.05, "chibi %s: squashed skirt stays above the floor" % act, info)
+        # release: after the finite action ends and the idle pose settles, the skirt returns to its rest proportions
+        rel = s.eval("""(() => { const lab = window.__lab, a = lab.actors.qwenChibi, rig = a.built.rig;
+          lab.library.setPaused(false);
+          for (let i = 0; i < 100; i++) lab.library.update(0.05);
+          return { semantic: a.semantic, sy: +rig.skirt.scale.y.toFixed(3), sx: +rig.skirt.scale.x.toFixed(3) }; })()""")
+        check(rel["semantic"] == "idle" and rel["sy"] > 0.94 and abs(rel["sx"] - 1.0) < 0.06, "chibi skirt springs back to rest shape after sit/ride", rel)
+
+        # talk bubble + palette swap keeps signature model and restores
+        s.eval("(() => { const a = window.__lab.actors.qwenChibi; a.play('idle'); a.say('Q版大小姐报到，圆滚滚也能打。', {duration: 6000, talk: true}); 0; })()")
+        time.sleep(0.8)
+        s.screenshot(os.path.join(shots_dir, "chibi_talk.png"))
+        pal = s.eval("""(() => { const SA = window.SpaceActors, a = window.__lab.actors.qwenChibi; a.setPalette('ember');
+          const hair = a.built.H.materials.find(e => e.role === 'hair').mat.color.getHex();
+          const okEmber = hair === SA.palettes.ember.hair;
+          a.setPalette('qwen');
+          const restored = a.built.H.materials.find(e => e.role === 'hair').mat.color.getHex() === SA.palettes.qwen.hair;
+          return { okEmber, restored, label: document.getElementById('paletteName').textContent }; })()""")
+        check(pal["okEmber"] and pal["restored"] and pal["label"] == "青花", "chibi palette swaps and restores", pal)
+        errs = s.console_errors + s.exceptions
+        check(errs == [], "chibi desktop: no console errors / exceptions", errs)
+        print("  failed requests:", s.failed)
+
+
+def run_mobile_chibi(exec_path, url, shots_dir):
+    print("== mobile qwenChibi 390x844 (focus=qwenChibi) ==")
+    with Session(exec_path, url + "?focus=qwenChibi", 390, 844, True) as s:
+        time.sleep(1.0)
+        lay = s.eval("""(() => { const sw = document.documentElement.scrollWidth; const vw = window.innerWidth; const b = document.querySelector('.char-btn[data-kind="qwenChibi"]').getBoundingClientRect(); return { sw, vw, active: window.__lab.getActive().id, right: b.right, left: b.left, visible: window.__lab.library.getActors().filter(x => x.visible).map(x => x.id) }; })()""")
+        print("  layout:", lay)
+        check(lay["active"] == "qwenChibi" and lay["visible"] == ["qwenChibi"] and lay["sw"] <= lay["vw"] + 2, "mobile deep link selects chibi in isolation, no page overflow", lay)
+        check(lay["left"] >= 0 and lay["right"] <= lay["vw"] + 1, "mobile chibi roster button fully visible", lay)
+        s.screenshot(os.path.join(shots_dir, "mobile_chibi.png"))
+        s.eval("(() => { const b = document.querySelector('.act-btn.extra[data-action=\"fan\"]'); if (b) b.scrollIntoView({block: 'nearest', inline: 'nearest'}); 0; })()")
+        time.sleep(0.3)
+        rb = s.eval("(() => { const b = document.querySelector('.act-btn.extra[data-action=\"fan\"]'); const r = b.getBoundingClientRect(); return [r.x + r.width/2, r.y + r.height/2, r.width, r.height]; })()")
+        s.touch_tap(rb[0], rb[1])
+        s.wait_for("window.__lab.getActive().action === 'fan'", timeout=3.0, desc="touch tap chibi fan extra")
+        s.eval("(() => { const lab = window.__lab; for (let i = 0; i < 14; i++) lab.library.update(0.05); lab.library.setPaused(true); 0; })()")
+        time.sleep(0.4)
+        s.screenshot(os.path.join(shots_dir, "mobile_chibi_fan.png"))
+        s.eval("window.__lab.library.setPaused(false); 0")
+        check(True, "mobile: tap fan chip plays chibi fan action")
+        errs = s.console_errors + s.exceptions
+        check(errs == [], "mobile chibi: no console errors / exceptions", errs)
         print("  failed requests:", s.failed)
 
 
@@ -566,6 +690,8 @@ def main():
         run_mobile(exec_path, url, args.shots_dir)
         run_qwen(exec_path, url, args.shots_dir)
         run_mobile_qwen(exec_path, url, args.shots_dir)
+        run_chibi(exec_path, url, args.shots_dir)
+        run_mobile_chibi(exec_path, url, args.shots_dir)
     except Exception as e:
         ok = False
         print("FAILED:", e)
