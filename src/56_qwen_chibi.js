@@ -632,18 +632,6 @@
     });
     H.extraMaterials.push(mFaceMat);
     var lastFaceKey = '';
-    // ---- illustration face decal (原画贴图): drawn once the embedded image is ready
-    var faceArtReady = false;
-    var faceArtImg = (typeof Image !== 'undefined') ? new Image() : null;
-    var lastFaceArgs = null;
-    if (faceArtImg && typeof QWEN_CHIBI_FACE_DECAL === 'string') {
-      faceArtImg.onload = function () {
-        faceArtReady = true;
-        lastFaceKey = '';
-        if (lastFaceArgs) setChibiFace(lastFaceArgs[0], lastFaceArgs[1], lastFaceArgs[2], lastFaceArgs[3], lastFaceArgs[4]);
-      };
-      faceArtImg.src = QWEN_CHIBI_FACE_DECAL;
-    }
 
     // ---- face patch on the ellipsoid front
     function faceSurface(x, y) {
@@ -678,122 +666,7 @@
       rig.face = mesh;
     })();
 
-    function paintChibiFaceArt(eyeLMode, eyeRMode, mouthMode, browUp, browTilt) {
-      var c = faceCtx, CW = FACE_TEX, CH = FACE_TEX;
-      var META = (typeof QWEN_CHIBI_FACE_DECAL_META !== 'undefined') ? QWEN_CHIBI_FACE_DECAL_META : null;
-      c.setTransform(1, 0, 0, 1, 0, 0);
-      c.imageSmoothingEnabled = true;
-      c.clearRect(0, 0, CW, CH);
-      var S = 0.216 / 93;                 // world units per source pixel (eye separation 0.216 = 93 px)
-      var EYE_Y_ART = -0.006, EYE_X_ART = 0.108;
-      var MOUTH_X = -0.007, MOUTH_Y = -0.083;
-      var SKIN = '#f9ebe8', LASH = '#2f1e42';
-      // soft art-skin base under the decal so keyed-out hair gaps read as skin rather than the darker 3D ball
-      var baseG = c.createRadialGradient(CW / 2, CH * 0.50, CW * 0.10, CW / 2, CH * 0.50, CW * 0.52);
-      baseG.addColorStop(0, SKIN);
-      baseG.addColorStop(0.74, SKIN);
-      baseG.addColorStop(1, 'rgba(249,235,232,0)');
-      c.fillStyle = baseG;
-      c.fillRect(0, 0, CW, CH);
-      if (META && faceArtImg) {
-        var k = (CW / (2 * FACE_FX)) * S;
-        var dx = CW / 2 + (META.x0 - META.ax) * k;
-        var vAy = (FACE_FY - EYE_Y_ART) / (2 * FACE_FY);
-        var dy = CH * vAy + (META.y0 - META.ay) * k;
-        c.drawImage(faceArtImg, dx, dy, META.w * k, META.h * k);
-      }
-      c.save();
-      c.translate(CW / 2, CH / 2);
-      c.scale(CW / (2 * FACE_FX), -CH / (2 * FACE_FY));
-      c.lineCap = 'round'; c.lineJoin = 'round';
-      function coverEye(side) {
-        c.fillStyle = SKIN;
-        c.beginPath();
-        c.ellipse(side * EYE_X_ART + 0.002, -0.002, 0.074, 0.065, 0, 0, AN);
-        c.fill();
-      }
-      function arcEye(side, happy) {
-        c.save();
-        c.translate(side * EYE_X_ART, EYE_Y_ART);
-        c.scale(side * 0.86, 0.86);
-        c.strokeStyle = LASH; c.lineWidth = 0.0115;
-        c.beginPath();
-        if (happy) {
-          c.moveTo(-0.060, -0.004);
-          c.bezierCurveTo(-0.048, 0.032, -0.016, 0.048, 0.014, 0.048);
-          c.bezierCurveTo(0.042, 0.048, 0.064, 0.026, 0.076, 0.002);
-        } else {
-          c.moveTo(-0.060, 0.012);
-          c.bezierCurveTo(-0.044, -0.026, -0.014, -0.042, 0.016, -0.042);
-          c.bezierCurveTo(0.044, -0.042, 0.066, -0.022, 0.076, 0.004);
-        }
-        c.stroke();
-        c.lineWidth = 0.006;
-        c.beginPath();
-        if (happy) { c.moveTo(0.068, 0.016); c.quadraticCurveTo(0.084, 0.018, 0.092, 0.004); }
-        else { c.moveTo(0.068, 0.018); c.quadraticCurveTo(0.082, 0.022, 0.090, 0.010); }
-        c.stroke();
-        c.restore();
-      }
-      function oneEye(side, mode) {
-        if (mode === 'closed') { coverEye(side); arcEye(side, false); }
-        else if (mode === 'smile') { coverEye(side); arcEye(side, true); }
-        // 'open' keeps the illustration eye untouched
-      }
-      oneEye(-1, eyeLMode); oneEye(1, eyeRMode);
-
-      // ---- brows (procedural, riding above the decal edge)
-      var by = 0.090 + browUp;
-      c.strokeStyle = '#4a54b8'; c.lineWidth = 0.0068; c.globalAlpha = 0.88;
-      for (var bs2 = -1; bs2 <= 1; bs2 += 2) {
-        c.beginPath();
-        var innerY = by - browTilt * 0.011, outerY = by + browTilt * 0.011;
-        c.moveTo(bs2 * 0.050, innerY);
-        c.quadraticCurveTo(bs2 * 0.106, by + 0.020, bs2 * 0.172, outerY - 0.002);
-        c.stroke();
-      }
-      c.globalAlpha = 1;
-
-      // ---- mouth: illustration keeps its gentle smile; other modes repaint on skin
-      if (mouthMode !== 'smile' && mouthMode !== 'neutral') {
-        c.fillStyle = SKIN;
-        c.beginPath();
-        c.ellipse(MOUTH_X, -0.097, 0.050, 0.046, 0, 0, AN);
-        c.fill();
-        c.save();
-        c.translate(MOUTH_X, 0);
-        var my = MOUTH_Y;
-        if (mouthMode === 'open') {
-          c.fillStyle = '#8e3d55';
-          c.beginPath();
-          c.moveTo(-0.033, my + 0.006);
-          c.quadraticCurveTo(0, my + 0.014, 0.033, my + 0.006);
-          c.quadraticCurveTo(0.030, my - 0.032, 0.000, my - 0.044);
-          c.quadraticCurveTo(-0.030, my - 0.032, -0.033, my + 0.006);
-          c.closePath(); c.fill();
-          c.fillStyle = '#f29daa';
-          c.beginPath(); c.ellipse(0, my - 0.026, 0.019, 0.011, 0, 0, AN); c.fill();
-          c.fillStyle = '#fff7fa';
-          c.beginPath(); c.moveTo(-0.029, my + 0.005); c.quadraticCurveTo(0, my + 0.011, 0.029, my + 0.005);
-          c.quadraticCurveTo(0, my + 0.001, -0.029, my + 0.005); c.fill();
-          c.strokeStyle = '#7d3148'; c.lineWidth = 0.0034;
-          c.beginPath(); c.moveTo(-0.033, my + 0.006); c.quadraticCurveTo(0, my + 0.014, 0.033, my + 0.006); c.stroke();
-        } else if (mouthMode === 'o') {
-          c.fillStyle = '#93435b';
-          c.beginPath(); c.ellipse(0, my, 0.014, 0.018, 0, 0, AN); c.fill();
-          c.fillStyle = '#ee97a6';
-          c.beginPath(); c.ellipse(0, my - 0.007, 0.008, 0.006, 0, 0, AN); c.fill();
-        } else if (mouthMode === 'sad') {
-          c.strokeStyle = '#a7576c'; c.lineWidth = 0.0046;
-          c.beginPath(); c.moveTo(-0.026, my - 0.006); c.quadraticCurveTo(0, my + 0.010, 0.026, my - 0.006); c.stroke();
-        }
-        c.restore();
-      }
-      c.restore();
-    }
-
     function paintChibiFace(eyeLMode, eyeRMode, mouthMode, browUp, browTilt) {
-      if (faceArtReady) { paintChibiFaceArt(eyeLMode, eyeRMode, mouthMode, browUp, browTilt); return; }
       var c = faceCtx, CW = FACE_TEX, CH = FACE_TEX;
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.clearRect(0, 0, CW, CH);
@@ -994,7 +867,6 @@
       c.restore();
     }
     function setChibiFace(eyeL, eyeR, mouth, browUp, browTilt) {
-      lastFaceArgs = [eyeL, eyeR, mouth, browUp, browTilt];
       var key = eyeL + '|' + eyeR + '|' + mouth + '|' + browUp.toFixed(3) + '|' + browTilt.toFixed(2);
       if (key === lastFaceKey) return;
       lastFaceKey = key;
@@ -1009,20 +881,20 @@
     H.sphere(head, 1, mHair, [0, 0.058, -0.038], [0.316, 0.294, 0.286], 40);
     // soft swept fringe ending just above the brows (rounded tips, layered locks)
     var bangSpecs = [
-      [-0.238, -0.252, 0.088, 0.094, mHair], [-0.190, -0.204, 0.080, 0.100, mHairLight],
-      [-0.142, -0.150, 0.073, 0.096, mHair], [-0.094, -0.094, 0.068, 0.090, mHairLight],
-      [-0.047, -0.040, 0.066, 0.082, mHair], [0.000, 0.010, 0.046, 0.078, mHairLight],
-      [0.047, 0.056, 0.068, 0.082, mHair], [0.094, 0.108, 0.068, 0.090, mHairLight],
-      [0.142, 0.156, 0.074, 0.096, mHair], [0.190, 0.204, 0.082, 0.100, mHairLight],
-      [0.238, 0.252, 0.088, 0.094, mHair]
+      [-0.238, -0.252, 0.136, 0.094, mHair], [-0.190, -0.204, 0.124, 0.104, mHairLight],
+      [-0.142, -0.150, 0.116, 0.106, mHair], [-0.094, -0.094, 0.130, 0.102, mHairLight],
+      [-0.047, -0.040, 0.142, 0.100, mHair], [0.000, 0.010, 0.128, 0.098, mHairLight],
+      [0.047, 0.056, 0.114, 0.102, mHair], [0.094, 0.108, 0.136, 0.104, mHairLight],
+      [0.142, 0.156, 0.120, 0.106, mHair], [0.190, 0.204, 0.114, 0.104, mHairLight],
+      [0.238, 0.252, 0.134, 0.094, mHair]
     ];
     for (var b = 0; b < bangSpecs.length; b++) {
       var bn = bangSpecs[b], bx = bn[0], tx = bn[1], ty = bn[2];
       var bp = [
         [bx * 0.52, 0.318, 0.020],
         [bx * 0.96, 0.268, 0.110],
-        [tx * 1.02, 0.192, 0.204],
-        [tx, ty, 0.246]
+        [tx * 1.02, 0.192, 0.198],
+        [tx, ty, 0.232]
       ];
       addLock(head, bp, bn[3], 0.030, bn[4], { ref: [0, 0, 1], segs: 14, radial: 8, taper: 1.05, tip: 0.06 });
     }
