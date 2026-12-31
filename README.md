@@ -320,7 +320,8 @@ python tests/cdp_model_view.py --view three --out ./out/viewer.png   # 本地浏
 
 用腾讯混元 3D（Hunyuan3D 3.6）按 **正 / 侧 / 背三视图** 生成的 Q 版精模作为造型基底，再压缩成网页可用的 **约 10 万三角面 + 1K PBR 贴图** 标准化资产；这条线是当前还原度与成本综合最优的方案，也是后续角色的统一流水线。
 
-- 在线预览（可旋转 / 缩放 / 切视角）：<https://byfbaish.github.io/space-characters/hunyuan.html>
+- 在线预览（可旋转 / 缩放 / 切视角 / 无骨骼整模演出）：<https://byfbaish.github.io/space-characters/hunyuan.html>
+  - 页面内程序化演出：入场、呼吸浮动、缓慢摆身待机，以及 **弹跳 / 转圈 / 行礼** 按钮和 **点击角色弹跳**；纯前端整模位移与弹性变形，不改 GLB。
 - Web 资产：`assets/qwen-chibi-hunyuan/qwen_chibi.glb`
   - 原始生成：1,994,492 三角面 / 68.08 MB / 2K 贴图（BaseColor + MetallicRoughness + Normal）
   - 网页版：**100,000 三角面 / 75,516 顶点 / 1 节点 1 网格 1 材质 / 3 × 1K 贴图（BaseColor PNG 1.6 MB、MR JPEG、Normal JPEG）/ 5.26 MB**
@@ -338,7 +339,7 @@ python tests/cdp_model_view.py --view three --out ./out/viewer.png   # 本地浏
 | 贴图 | 1024 × 1024 × 3（BaseColor PNG、MetallicRoughness JPEG、Normal JPEG） |
 | 单文件体积 | 约 5–6 MB（网页加载友好） |
 | 材质 | PBR + 强制双面；导入网页端 `material.side = THREE.DoubleSide` |
-| 当前能力边界 | 静态网格，暂无骨骼 / 动画；动作与交互待后续绑骨 |
+| 当前能力边界 | 静态网格，暂无骨骼 / 蒙皮 / 肢体动画；`hunyuan.html` 用无骨骼整模演出（呼吸浮动、摆身、弹跳、转圈、行礼、点击弹跳）呈现，不能单独挥手、走路或让裙摆头发独立摆动 |
 
 ### 复现命令（批量通用）
 
