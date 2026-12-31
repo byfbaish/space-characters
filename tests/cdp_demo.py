@@ -223,7 +223,7 @@ def run_desktop(exec_path, url, shots_dir):
             }) };
         })()""")
         print("  renderer:", info["renderer"])
-        check(info["version"] == "1.3.0" and info["type"] == "space-actors", "library version/type", info["version"])
+        check(info["version"] == "1.3.1" and info["type"] == "space-actors", "library version/type", info["version"])
         check(info["kinds"] == ["humanoid", "quadruped", "spirit", "mech", "qwen", "qwenChibi"], "4 archetypes + qwen + qwenChibi tribute spawned in order", info["kinds"])
         check(len(info["paletteKeys"]) == 5, "5 palettes registered (4 neutral + qwen)", info["paletteKeys"])
         for a in info["actors"]:

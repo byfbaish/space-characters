@@ -2,13 +2,13 @@
 
 **一套可复用的程序化 3D 角色库，为多个 Space 网页提供统一的中性角色模板。**
 
-包含四种中性原型：**人形 / 四足动物 / 悬浮灵体 / 机械体**，以及两个限定致敬角色：**千问大小姐（`qwen`，写实还原）** 与 v1.3.0 新增的 **千问大小姐·Q版（`qwenChibi`，约 2.2 头身）**。全部由代码程序化构建，不依赖 Blender、不加载外部 GLB/贴图，换皮、换动作和接入现有 Three.js 场景都不需要重写角色。
+包含四种中性原型：**人形 / 四足动物 / 悬浮灵体 / 机械体**，以及两个限定致敬角色：**千问大小姐（`qwen`，写实还原）** 与 v1.3.0 新增、v1.3.1 改用原画贴图面部的 **千问大小姐·Q版（`qwenChibi`，约 2.2 头身）**。全部由代码程序化构建，不依赖 Blender、不加载外部 GLB/贴图文件（Q 版面部贴图是内嵌在单文件里的衍生贴图），换皮、换动作和接入现有 Three.js 场景都不需要重写角色。
 
 - 在线演示（GitHub Pages）：<https://byfbaish.github.io/space-characters/>
 - 千问大小姐直达（聚焦视图）：<https://byfbaish.github.io/space-characters/qwen.html> （或 `index.html?focus=qwen`）
 - 千问大小姐·Q版直达：<https://byfbaish.github.io/space-characters/chibi.html> （或 `index.html?focus=qwenChibi`）
 - 仓库：<https://github.com/byfbaish/space-characters>
-- 版本：`v1.3.0`
+- 版本：`v1.3.1`
 - Three.js 固定版本：`r158`（`0.158.0`，UMD）
 
 ---
@@ -111,10 +111,12 @@ canvas.addEventListener('pointerup', (e) => {
 - 姿态与穿模：两片藏蓝大袖披片是挂肩的刚性曲面片，不做布料解算，但 `sit` / `ride` / `curtsy` / `spin` 等姿态会按规则上提、外展并收拢披片（`drapeScale` / `drapeX` / `drapeOut`），避免其插入裙摆或地面；`sit` / `ride` 时裙壳不再随胯部下沉，而是由躯干沉入裙腔，保证下摆和身体不穿地。回归测试对 `sit` / `ride` 的披片包围盒和坐姿整体最低点做了断言。
 - 徽章：帽徽/锦囊徽章使用 Simple Icons 的 Qwen 标志 path（Simple Icons 为 CC0），仅用于致敬标识。
 
-### 千问大小姐·Q版（`qwenChibi`，v1.3.0 新增）
+### 千问大小姐·Q版（`qwenChibi`，v1.3.0 新增；v1.3.1 起使用原画贴图面部）
 
 - 定位：同一形象的 **Q 版程序化变体**，独立 builder，不修改写实版 `qwen` 的任何代码；两者共享同一套动作语义（20 通用 + 5 专属）、换皮（`qwen` 青花调色板）、气泡与拾取接口，可在同一 Space 里按场景需要任选一版或同时出场。
-- 参考：社区流传的 Q 版立绘（2 头身左右、圆脸大眼、贝雷帽 + 白蝴蝶结、短裙 + 围裙、折扇与锦囊）。所有几何、Canvas 贴图与表情由 `src/56_qwen_chibi.js` 生成。
+- 参考：社区流传的 Q 版立绘（2 头身左右、圆脸大眼、贝雷帽 + 白蝴蝶结、短裙 + 围裙、折扇与锦囊）。几何与服装贴图由 `src/56_qwen_chibi.js` 生成。
+- **原画贴图面部（v1.3.1）**：脸部不再是手绘程序纹理，而是把参考立绘的面部特征（眼睛、睫毛、腮红、嘴型、肤色）裁切去背成 RGBA 贴片，按眼距 93px↔0.216 世界单位对齐，贴到前脸曲面；原立绘的蓝色头发像素按色相剔除，留下透明缝隙透出 3D 刘海与侧发。`src/56b_qwen_chibi_face.js` 是 `tools/make_chibi_face_decal.py` 生成的 WebP base64 单文件（约 32KB）。运行时用 `Image` 异步解码；加载完成前回退到程序纹理，加载后按当前表情重绘。眨眼/笑眼/品奶茶等表情通过先用原画肤色盖掉对应眼区或嘴区、再叠加程序化的闭眼弧线与嘴型实现，其余时间全部保留原画眼睛。
+- 刘海同步加长压低到眉线、发梢前推贴向额头，配合原画立绘"厚刘海盖额头"的比例。
 - 造型要点：约 2.2 头身；头部是前脸外露的椭球 + 双层发壳，11 片圆头刘海、两侧长鬓发、11 片后发大波浪卷（独立 `rig.flow` 组做摆动）；脸部为贴合前脸的 1024 统一图集：大紫瞳（渐变 + 放射虹膜纹 + 双高光）、粗上睫毛、腮红与斜线、柔和眉、鼻尖、5 种嘴型，支持睁眼 / 闭眼 / 笑眼 / 眨眼与眉毛倾斜；斜戴藏青贝雷帽（白色蓬松滚边 + 金环 + 大号 Qwen 圆徽 + 白色缎带蝴蝶结与蓝紫流苏）；上身白色立领 + 白色小披肩 + 藏蓝金边大袖 + 胸前蓝蝴蝶结与 Qwen 圆徽章；三层软裙（藏蓝百褶主裙带云纹/回纹贴图 + 白花青花围裙 + 藏蓝金边外裙 + 双层白蕾丝衬裙），裙摆整体挂在腰部 pivot 上；粗麻花辫（11 节交错发团 + 蓝蝴蝶结 + 发尾）；白短袜 + 藏蓝金边鞋；右手折扇（R=0.186 扇面自定义几何 + 淡蓝梅花贴图 + 紫珠蓝穗）、左手 Qwen 锦囊（金链、圆身、蓝带徽章、双流苏）。
 - **软裙坐姿（解决「坐下裙子像刚体」）**：裙子挂在腰部 `rig.skirt` 节点，坐下 / 骑乘时 `scale.y` 压到 0.58 / 0.74、`scale.x/z` 外扩到 1.18 / 1.15，并让躯干下沉进裙腔，双臂外展让折扇与锦囊抬离地面；起身后裙摆弹性回到原比例。`sip` 时锦囊暂时隐藏，双手间出现珍珠奶茶杯（`rig.cup`），吸到一半还会开心地眯眼。回归测试对 `sit` / `ride` 的裙摆压缩比、外扩比、裙摆最低点、整体最低点和恢复比例都有断言。
 - 换皮：与 `qwen` 一样，青花白裙、扇面与脸部图集为固定材质，头发/袖袍等随 palette 联动，默认使用 `qwen` 调色板。
@@ -136,7 +138,7 @@ canvas.addEventListener('pointerup', (e) => {
 
 | 字段 / 方法 | 说明 |
 | --- | --- |
-| `SpaceActors.VERSION` | `'1.3.0'` |
+| `SpaceActors.VERSION` | `'1.3.1'` |
 | `SpaceActors.TYPE` | `'space-actors'` |
 | `SpaceActors.THREE_PIN` | `'0.158.0'` |
 | `SpaceActors.archetypes` | 六种角色元数据（`name` / `code` / `title` / `desc` / `actions` / `extras` / `height`） |
@@ -224,7 +226,10 @@ src/
   50_mech.js      buildMech
   55_qwen.js      buildQwen（限定还原 · 千问大小姐）
   56_qwen_chibi.js buildQwenChibi（Q版 · 千问大小姐，独立 builder）
+  56b_qwen_chibi_face.js Q版面部原画贴片（自动生成，WebP base64）
   60_runtime.js   Actor / createLibrary / createStudioEnvironment / 公开导出 / IIFE 闭合
+tools/
+  make_chibi_face_decal.py  从参考立绘重新生成 56b_qwen_chibi_face.js
   build.py        按顺序拼接到根目录 space-actors.js
 ```
 
@@ -298,4 +303,4 @@ space-characters/
 
 代码部分：MIT © 2026 byfbaish。
 
-「千问大小姐 / 千问娘」原始角色设计归原作者 ZipZipPipe 所有，以 CC BY-NC-SA 4.0 开放二创；本仓库的 `qwen` 与 `qwenChibi` 角色均为非官方同人致敬，相关内容不用于商业用途。Qwen 名称与标志为其权利人资产，本仓库仅在致敬徽章中引用 Simple Icons（CC0）提供的矢量 path，不代表官方合作或授权。
+「千问大小姐 / 千问娘」原始角色设计归原作者 ZipZipPipe 所有，以 CC BY-NC-SA 4.0 开放二创；本仓库的 `qwen` 与 `qwenChibi` 角色均为非官方同人致敬，相关内容不用于商业用途。`qwenChibi` 的面部贴片（`src/56b_qwen_chibi_face.js` 内嵌的 WebP）取自该立绘的衍生裁切，同样按 CC BY-NC-SA 4.0 署名使用，不可移除署名或用于商业用途。Qwen 名称与标志为其权利人资产，本仓库仅在致敬徽章中引用 Simple Icons（CC0）提供的矢量 path，不代表官方合作或授权。
