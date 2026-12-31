@@ -9,6 +9,7 @@
 - 千问大小姐·Q版直达：<https://byfbaish.github.io/space-characters/chibi.html> （或 `index.html?focus=qwenChibi`）
 - 千问大小姐·Q版 **Blender 精模** 在线预览：<https://byfbaish.github.io/space-characters/blender.html>
 - 千问大小姐·Q版 **Hunyuan3D 精模**（推荐，三视图生成）在线预览：<https://byfbaish.github.io/space-characters/hunyuan.html>
+- DeepSeek 同人二创「大肥鱼鲸鱼娘」Q版 **Hunyuan3D 分件展示**（高亮 / 换色 / 拆解装配）：<https://byfbaish.github.io/space-characters/dafeiyu.html>
 - 仓库：<https://github.com/byfbaish/space-characters>
 - 版本：`v1.3.0`
 - Three.js 固定版本：`r158`（`0.158.0`，UMD）
@@ -358,7 +359,33 @@ python tests/cdp_model_view.py --page hunyuan.html --view three --out ./out/huny
 脚本分工：
 - `tools/hunyuan/optimize_glb.py`：系统 Python 入口，解析 GLB、按材质 JSON 识别 BaseColor / MR / Normal，用 PIL 把贴图压到 1K 并保存，然后调用 Blender。
 - `tools/hunyuan/blender_optimize.py`：Blender 端，导入合并网格 → Decimate 到目标面数 → 替换 1K 贴图 → 强制双面 → 打包贴图进 .blend → 导出 GLB。
+- `tools/hunyuan/optimize_parts.py` + `tools/hunyuan/blender_optimize_parts.py`：分件版流水线，保留多个部件节点（如 `part_0 … part_12`），按部件分配总面数预算并分别 Decimate，再从 1K 贴图重建单一 PBR 材质后导出。
 - 依赖：系统 Python（PIL）、Blender 5.2.6 LTS（路径 `C:\develop\Software\Blender\blender-5.2.6-windows-x64\blender.exe`，可由环境变量 `BLENDER_EXE` 覆盖）。
+
+### Hunyuan3D 分件资产 · 大肥鱼鲸鱼娘 Q版（DeepSeek 同人二创）
+
+把混元 3D 的「组件拆分」GLB 压缩成网页可用的 **13 个独立部件 + 约 10 万总面数 + 1K 贴图**，用于部件级展示与后续评估。角色为 DeepSeek 同人二创「大肥鱼鲸鱼娘」Q版，非官方素材，商用需自行确认授权。
+
+- 在线预览（点击高亮 / 部件换色 / 隐藏 / 拆解装配）：<https://byfbaish.github.io/space-characters/dafeiyu.html>
+- Web 资产：`assets/dafeiyu-chibi/dafeiyu_chibi.glb`
+  - 原始拆分：1,999,064 三角面 / 73.08 MB / 13 节点 `part_0 … part_12` / 3 × 原尺寸 PNG（MR 3.7 MB、BaseColor 8.0 MB、Normal 4.0 MB）
+  - 网页版：**99,998 三角面 / 13 节点 13 网格 1 材质 / 3 × 1K 贴图（BaseColor PNG 1.54 MB、MR JPEG、Normal JPEG）/ 5.55 MB**
+  - 面数分配：按部件原面数比例分配（每件保底 250 面）；最大部件 `part_9` 45,612 面，其次 `part_6` 16,552 面、`part_1` 12,223 面、`part_12` 10,380 面
+  - 材质：PBR，`doubleSided: true`；节点名与部件语义保留
+- Blender 源文件：`assets/dafeiyu-chibi/dafeiyu_chibi.blend`（Blender 5.2.6 LTS，1K 贴图已打包）
+- 预览图：`assets/dafeiyu-chibi/preview_web.jpg`
+- 源文件（本机，不随仓库）：`C:\Users\伯云飞\Downloads\dafeiyu-chibi.glb`（静态整模）、`C:\Users\伯云飞\Downloads\OUrjcf_oqLDe-W9x7uWet.glb`（13 件拆分版）
+- 部件语义：`part_0` 右手、`part_1` 上衣/泡泡袖、`part_2` 左手、`part_3` 背后蝴蝶结、`part_4` 左眼、`part_5` 左鞋、`part_6` 裙子/荷叶边、`part_7` 腿/袜子、`part_8` 右鞋、`part_9` 头/脸/头发/鲸尾融合核心、`part_10` 围裙、`part_11` 右眼、`part_12` 发箍/耳鳍
+- 能力边界：静态分件，无骨骼与蒙皮。`part_9` 仍是融合核心（内部 343 个连通壳体），`dafeiyu.html` 只做部件级拆解、装配、高亮、换色与隐藏，不转动 `part_9`，也不替代已验证的 `hunyuan.html`
+- 复现命令：
+
+```bash
+python tools/hunyuan/optimize_parts.py \
+  --input "C:/Users/伯云飞/Downloads/OUrjcf_oqLDe-W9x7uWet.glb" \
+  --out assets/dafeiyu-chibi/dafeiyu_chibi.glb \
+  --blend assets/dafeiyu-chibi/dafeiyu_chibi.blend \
+  --tris 100000 --tex 1024 --name DafeiyuChibi
+```
 
 > 备注：`blender.html`（旧 Blender 手写建模路线）与 `assets/qwen-chibi/` 保留作为历史对照；新角色请直接走 Hunyuan3D 流水线。
 
@@ -372,8 +399,10 @@ space-characters/
 ├── chibi.html            千问大小姐·Q版聚焦入口（跳转 index.html?focus=qwenChibi）
 ├── blender.html          千问大小姐·Q版 Blender 精模 GLB 在线预览（旧路线）
 ├── hunyuan.html          千问大小姐·Q版 Hunyuan3D 精模在线预览（推荐）
+├── dafeiyu.html          大肥鱼鲸鱼娘 Q版分件交互展示（高亮 / 换色 / 拆解装配）
 ├── assets/qwen-chibi/    Blender 源文件、GLB、预览图
 ├── assets/qwen-chibi-hunyuan/  Hunyuan3D 源文件、10万面/1K GLB、预览图
+├── assets/dafeiyu-chibi/ 大肥鱼鲸鱼娘 13 件拆分版：10万面/1K GLB、.blend、预览图
 ├── tools/blender/        Blender bpy 建模与 GLB 导出脚本
 ├── tools/hunyuan/        Hunyuan3D GLB → 10万面 / 1K 网页资产流水线
 ├── space-actors.js       构建产物：单文件角色库（IIFE → window.SpaceActors）
@@ -389,4 +418,6 @@ space-characters/
 代码部分：MIT © 2026 byfbaish。
 
 「千问大小姐 / 千问娘」原始角色设计归原作者 ZipZipPipe 所有，以 CC BY-NC-SA 4.0 开放二创；本仓库的 `qwen` 与 `qwenChibi` 角色均为非官方同人致敬，相关内容不用于商业用途。Qwen 名称与标志为其权利人资产，本仓库仅在致敬徽章中引用 Simple Icons（CC0）提供的矢量 path，不代表官方合作或授权。
+
+「大肥鱼鲸鱼娘」为 DeepSeek 同人二创角色，相关模型与展示页面为非官方二创内容，不代表官方合作或授权；商用需自行确认原始二创授权与相关权利。
 
