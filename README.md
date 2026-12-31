@@ -7,6 +7,7 @@
 - 在线演示（GitHub Pages）：<https://byfbaish.github.io/space-characters/>
 - 千问大小姐直达（聚焦视图）：<https://byfbaish.github.io/space-characters/qwen.html> （或 `index.html?focus=qwen`）
 - 千问大小姐·Q版直达：<https://byfbaish.github.io/space-characters/chibi.html> （或 `index.html?focus=qwenChibi`）
+- 千问大小姐·Q版 **Blender 精模** 在线预览：<https://byfbaish.github.io/space-characters/blender.html>
 - 仓库：<https://github.com/byfbaish/space-characters>
 - 版本：`v1.3.0`
 - Three.js 固定版本：`r158`（`0.158.0`，UMD）
@@ -279,6 +280,29 @@ python tests/cdp_demo.py
 
 ---
 
+## Blender 精模资产 · 千问大小姐 Q版
+
+程序化 `qwenChibi` 之外，仓库新增一条 **Blender（bpy）直接建模** 路线，目标是把角色还原度从「几何意向」推进到「手办级 Q 版精模」。
+
+- 在线预览（可旋转 / 缩放 / 切视角）：<https://byfbaish.github.io/space-characters/blender.html>
+- Web 资产：`assets/qwen-chibi/qwen_chibi.glb`（**192,532 三角面 / 469 个独立部件 / 42 种 PBR 材质 / 3.7 MB**）
+- Blender 源文件：`assets/qwen-chibi/qwen_chibi.blend`（Blender 5.2.6 LTS）
+- 生成脚本：`tools/blender/build_qwen_chibi.py`（全程序化 bpy 脚本，可一键重建）；`tools/blender/export_glb.py`（剔除灯光/背景后导出 GLB）
+- 预览图：`assets/qwen-chibi/preview_front.jpg`、`preview_34.jpg`、`preview_face.jpg`、`preview_web.jpg`
+
+**本版包含的实体几何**：圆脸胚体与多层虹膜大眼（巩膜/虹膜渐变/瞳孔/高光/上下睫毛）、40+ 束带状发片（刘海、鬓发、波浪长发、后发）、斜戴藏青贝雷帽（白绒边、金线、Qwen 徽章、白蝴蝶结、蓝宝石流苏）、粗麻花辫、白立领内衬与金扣、藏蓝大袖外袍（金边+回纹）、蓝白百褶裙、带金色滚边的白围裙与蓝色花卉刺绣线稿、腰间 Qwen 徽章蝴蝶结与流苏、折扇（扇骨/扇钉/星纹/流苏）、Qwen 锦囊（抽绳、绒边、徽章、侧流苏）、白袜与蓝色圆头鞋。
+
+**复现命令**：
+
+```bash
+blender.exe -b --factory-startup --python tools/blender/build_qwen_chibi.py -- --stage full --out ./out
+blender.exe -b ./out/qwen_chibi_full.blend --python tools/blender/export_glb.py -- assets/qwen-chibi/qwen_chibi.glb
+python tests/cdp_model_view.py --view three --out ./out/viewer.png   # 本地浏览器截图回归
+```
+
+**下一阶段**：骨骼绑定（头/身/双臂/腿/发束/裙摆/流苏）→ 导出带动作的 GLB → 接入 `space-actors` 外部模型 Actor 适配器，并提供从 `qwenChibi` 无缝切换的入口。
+
+---
 ## 目录
 
 ```
@@ -286,10 +310,13 @@ space-characters/
 ├── index.html            交互演示页（桌面 + 移动端）
 ├── qwen.html             千问大小姐聚焦入口（跳转 index.html?focus=qwen）
 ├── chibi.html            千问大小姐·Q版聚焦入口（跳转 index.html?focus=qwenChibi）
+├── blender.html          千问大小姐·Q版 Blender 精模 GLB 在线预览
+├── assets/qwen-chibi/    Blender 源文件、GLB、预览图
+├── tools/blender/        Blender bpy 建模与 GLB 导出脚本
 ├── space-actors.js       构建产物：单文件角色库（IIFE → window.SpaceActors）
 ├── vendor/three.min.js   Three.js r158 UMD（演示页用）
 ├── src/                  分段源码 + build.py
-├── tests/                零依赖 CDP 回归脚本（cdp_demo.py / cdp_client.py）
+├── tests/                零依赖 CDP 回归脚本（cdp_demo.py / cdp_client.py / cdp_model_view.py）
 ├── README.md
 └── LICENSE
 ```
@@ -299,3 +326,4 @@ space-characters/
 代码部分：MIT © 2026 byfbaish。
 
 「千问大小姐 / 千问娘」原始角色设计归原作者 ZipZipPipe 所有，以 CC BY-NC-SA 4.0 开放二创；本仓库的 `qwen` 与 `qwenChibi` 角色均为非官方同人致敬，相关内容不用于商业用途。Qwen 名称与标志为其权利人资产，本仓库仅在致敬徽章中引用 Simple Icons（CC0）提供的矢量 path，不代表官方合作或授权。
+
