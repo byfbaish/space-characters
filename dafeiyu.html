@@ -166,7 +166,7 @@
     </div>
     <p class="eyebrow">Q-VER · DEEPSEEK FAN ART · 14 PARTS</p>
     <h1>大肥鱼<em>鲸鱼娘</em></h1>
-    <p class="lede">DeepSeek 同人二创 Q 版角色，由混元 3D 组件拆分模型精简而来。保留 14 个独立部件节点：点击模型或右侧列表可高亮、换色，也可以把部件一键拆开再装配回去。当前是静态分件展示版，尚未绑定骨骼。</p>
+    <p class="lede">DeepSeek 同人二创 Q 版角色，由混元 3D 组件拆分模型精简而来。保留 14 个独立部件节点：点击模型或右侧列表可高亮、换色，也可以把部件一键拆开再装配回去。当前带一期待机动作：鲸尾整块轻摆 + 整体呼吸；尚未绑定骨骼。</p>
     <div class="stats">
       <div class="stat"><b id="stTri">99,995</b><span>三角面 / TRIANGLES</span></div>
       <div class="stat"><b id="stObj">14</b><span>独立部件 / PARTS</span></div>
@@ -178,10 +178,11 @@
       <span class="chip">199.9 万面 → 10.0 万面</span>
       <span class="chip">1K BaseColor · MR · Normal</span>
       <span class="chip">点击高亮 · 部件换色</span>
+      <span class="chip">鲸尾轻摆 · 呼吸待机</span>
       <span class="chip">拆解 / 装配</span>
       <span class="chip">非官方同人二创</span>
     </div>
-    <p class="note">节点为 part_0 … part_13。鲸尾与双叶尾鳍已从原融合核心拆成独立的 part_13，part_9 保留头、脸与全部头发；本版只做部件级拆解与换色，不直接转动或绑骨，以免重演整模蒙皮崩坏。商用需自行确认二创授权。</p>
+    <p class="note">节点为 part_0 … part_13。鲸尾与双叶尾鳍已从原融合核心拆成独立的 part_13，part_9 保留头、脸与全部头发；本版加入鲸尾整块刚性轻摆与整体呼吸两项一期待机动作，其余仍只做部件级拆解与换色，不绑骨、不做蒙皮变形，以免重演整模蒙皮崩坏。商用需自行确认二创授权。</p>
   </aside>
 
   <a class="back" href="index.html">← 返回 Space Actors</a>
@@ -359,8 +360,10 @@ const state = {
   selectedId: null, explode: 0, explodeTarget: 0,
   downX: 0, downY: 0, downT: 0, moved: false,
   entrance: { t: 0, dur: 1.1 }, pulseT: 0, pulseDur: 0.85,
-  ready: false
+  ready: false, readyAt: 0, idleOn: true, tailPivot: null
 };
+const TAIL_IDLE = { rollDeg: 4.5, yawDeg: 1.6, period: 2.8, ramp: 1.2 };
+const BREATH = { scale: 0.0045, y: 0.007, period: 3.6, ramp: 1.2 };
 const VIEWS = {
   front: { yaw: 0, pitch: 0.05, dist: 3.95 },
   three: { yaw: 0.62, pitch: 0.10, dist: 3.80 },
@@ -385,7 +388,7 @@ const PART_META = {
   part_10: { name: '围裙',            desc: '围裙主体，可能连带裙侧的小蝴蝶结。', dir: [ 0.00, -0.08,  0.32] },
   part_11: { name: '右眼',            desc: '独立眼表几何，单连通壳体；支持高亮与换色。', dir: [ 0.14,  0.06,  0.34] },
   part_12: { name: '发箍 · 耳鳍',     desc: '女仆发箍蕾丝、两侧耳鳍与侧蝴蝶结。', dir: [ 0.00,  0.34, -0.02] },
-  part_13: { name: '鲸尾',            desc: '从原融合核心拆出的鲸尾与双叶尾鳍，可单独高亮、换色与拆解。', dir: [ 0.34, -0.06, -0.36] },
+  part_13: { name: '鲸尾',            desc: '从原融合核心拆出的鲸尾与双叶尾鳍，可单独高亮、换色与拆解；待机时绕尾根整块轻摆。', dir: [ 0.34, -0.06, -0.36] },
 };
 const PALETTE = [
   { name: '原色', hex: 0xffffff },
@@ -578,6 +581,41 @@ function applyPartPositions(){
       rest.z + dir.z * state.explode
     );
   });
+  applyTailIdle(performance.now() / 1000);
+}
+function applyTailIdle(now){
+  const tail = state.partById['part_13'];
+  if (!tail) return;
+  const restPos = tail.userData.restPos || new THREE.Vector3();
+  const restQuat = tail.userData.restQuat || new THREE.Quaternion();
+  const dir = tail.userData.explodeDir;
+  if (!state.idleOn || !state.ready){
+    tail.quaternion.copy(restQuat);
+    tail.position.set(
+      restPos.x + dir.x * state.explode,
+      restPos.y + dir.y * state.explode,
+      restPos.z + dir.z * state.explode
+    );
+    tail.userData.idleRoll = 0; tail.userData.idleYaw = 0;
+    return;
+  }
+  const pivot = state.tailPivot;
+  if (!pivot){ tail.quaternion.copy(restQuat); return; }
+  const t = Math.max(0, now - state.readyAt);
+  let env = Math.min(1, t / TAIL_IDLE.ramp);
+  env = env * env * (3 - 2 * env);
+  const w = (Math.PI * 2) / TAIL_IDLE.period;
+  const roll = THREE.MathUtils.degToRad(TAIL_IDLE.rollDeg) * Math.sin(t * w) * env;
+  const yaw = THREE.MathUtils.degToRad(TAIL_IDLE.yawDeg) * Math.sin(t * w - 0.9) * env;
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, roll, 'XYZ'));
+  tail.quaternion.copy(q).multiply(restQuat);
+  const pos = new THREE.Vector3().subVectors(restPos, pivot).applyQuaternion(q).add(pivot);
+  pos.x += dir.x * state.explode;
+  pos.y += dir.y * state.explode;
+  pos.z += dir.z * state.explode;
+  tail.position.copy(pos);
+  tail.userData.idleRoll = roll;
+  tail.userData.idleYaw = yaw;
 }
 btnExplode.addEventListener('click', () => setExplode(state.explodeTarget > 0.5 ? 0 : 1, false));
 explodeRange.addEventListener('input', () => setExplode(Number(explodeRange.value) / 100, false));
@@ -695,6 +733,7 @@ new GLTFLoader().load('assets/dafeiyu-chibi/dafeiyu_chibi.glb', gltf => {
     const tris = Math.round((g.index ? g.index.count : g.attributes.position.count) / 3);
     trisTotal += tris;
     o.userData.restPos = o.position.clone();
+    o.userData.restQuat = o.quaternion.clone();
     const d = PART_META[id].dir;
     o.userData.explodeDir = new THREE.Vector3(d[0], d[1], d[2]);
     o.userData.tint = '#ffffff';
@@ -707,6 +746,19 @@ new GLTFLoader().load('assets/dafeiyu-chibi/dafeiyu_chibi.glb', gltf => {
   parts.sort((a, b) => PART_ORDER.indexOf(a.name) - PART_ORDER.indexOf(b.name));
   state.parts = parts;
 
+  // tail root pivot in modelRoot space (near the body, hidden under skirt/hair)
+  const tail = state.partById['part_13'];
+  if (tail){
+    tail.geometry.computeBoundingBox();
+    const b = tail.geometry.boundingBox;
+    const p = new THREE.Vector3(
+      b.min.x + (b.max.x - b.min.x) * 0.25,
+      b.min.y + (b.max.y - b.min.y) * 0.30,
+      b.max.z - (b.max.z - b.min.z) * 0.33
+    );
+    state.tailPivot = p.applyQuaternion(tail.quaternion).add(tail.position);
+  }
+
   const actor = new THREE.Group();
   actor.add(modelRoot);
   scene.add(actor);
@@ -717,6 +769,7 @@ new GLTFLoader().load('assets/dafeiyu-chibi/dafeiyu_chibi.glb', gltf => {
   document.getElementById('stObj').textContent = String(parts.length);
   state.entrance = { t: 0, dur: 1.1 };
   state.pulseT = 0;
+  state.readyAt = performance.now() / 1000;
   updateSelectionUI();
   applyHighlight();
   applyPartPositions();
@@ -743,10 +796,15 @@ window.__WHALE_STATE__ = () => ({
   tints: Object.fromEntries(state.parts.map(m => [m.name, m.userData.tint || '#ffffff'])),
   visible: Object.fromEntries(state.parts.map(m => [m.name, m.visible])),
   highlighted: state.parts.filter(m => m.material && m.material.emissiveIntensity > 0).map(m => m.name),
+  idle: state.idleOn,
+  tailRollDeg: +THREE.MathUtils.radToDeg((state.partById.part_13 && state.partById.part_13.userData.idleRoll) || 0).toFixed(2),
+  tailYawDeg: +THREE.MathUtils.radToDeg((state.partById.part_13 && state.partById.part_13.userData.idleYaw) || 0).toFixed(2),
+  actorScale: state.actor ? +state.actor.scale.x.toFixed(5) : 1
 });
 window.__WHALE_SELECT__ = id => { selectPart(id); return window.__WHALE_STATE__(); };
 window.__WHALE_EXPLODE__ = (v, snap = true) => { setExplode(Number(v), snap); return window.__WHALE_STATE__(); };
 window.__WHALE_COLOR__ = hex => { applyTint(hex); return window.__WHALE_STATE__(); };
+window.__WHALE_IDLE__ = on => { state.idleOn = !!on; applyPartPositions(); return window.__WHALE_STATE__(); };
 
 // ---------- loop
 const clock = new THREE.Clock();
@@ -770,6 +828,13 @@ function tick(){
   applyCamera();
 
   const now = performance.now() / 1000;
+  let breath = 0;
+  if (state.ready && state.idleOn){
+    const it = Math.max(0, now - state.readyAt);
+    let env = Math.min(1, it / BREATH.ramp);
+    env = env * env * (3 - 2 * env);
+    breath = Math.sin((it * Math.PI * 2) / BREATH.period) * env;
+  }
   if (state.actor){
     let y = 0, sc = 1;
     if (state.entrance && state.entrance.t < state.entrance.dur){
@@ -779,10 +844,11 @@ function tick(){
       y += (1 - eo) * 0.22;
       sc = 0.84 + 0.16 * eo;
     }
-    state.actor.position.y = y + state.explode * 0.56;
-    state.actor.scale.setScalar(sc);
+    state.actor.position.y = y + state.explode * 0.56 + breath * BREATH.y;
+    state.actor.scale.setScalar(sc * (1 + breath * BREATH.scale));
     state.actor.rotation.y = 0;
   }
+  applyTailIdle(now);
   if (state.pulseT < state.pulseDur){
     state.pulseT = Math.min(state.pulseDur, state.pulseT + dt);
     const p = state.pulseT / state.pulseDur;

@@ -377,7 +377,7 @@ python tests/cdp_model_view.py --page hunyuan.html --view three --out ./out/huny
 - 预览图：`assets/dafeiyu-chibi/preview_web.jpg`
 - 源文件（本机，不随仓库）：`C:\Users\伯云飞\Downloads\dafeiyu-chibi.glb`（静态整模）、`C:\Users\伯云飞\Downloads\OUrjcf_oqLDe-W9x7uWet.glb`（13 件拆分版）
 - 部件语义：`part_0` 右手、`part_1` 上衣/泡泡袖、`part_2` 左手、`part_3` 背后蝴蝶结、`part_4` 左眼、`part_5` 左鞋、`part_6` 裙子/荷叶边、`part_7` 腿/袜子、`part_8` 右鞋、`part_9` 头/脸/头发、`part_10` 围裙、`part_11` 右眼、`part_12` 发箍/耳鳍、`part_13` 鲸尾/双叶尾鳍
-- 能力边界：静态分件，无骨骼与蒙皮。`part_9` 保留头、脸与全部头发（拆分后剩余 329 个连通壳体），`part_13` 为独立鲸尾，`dafeiyu.html` 只做部件级拆解、装配、高亮、换色与隐藏，不转动 `part_9`，也不替代已验证的 `hunyuan.html`
+- 能力边界：静态分件，无骨骼与蒙皮。一期待机动作：`part_13` 鲸尾绕尾根整块刚性轻摆（±4.5° 横滚 + ±1.6° 偏航，周期 2.8s）+ 整体呼吸（缩放约 ±0.45%、上下约 ±0.007，周期 3.6s），不做顶点变形。`part_9` 保留头、脸与全部头发（拆分后剩余 329 个连通壳体）；`dafeiyu.html` 支持部件级拆解、装配、高亮、换色与隐藏，也不替代已验证的 `hunyuan.html`
 - 复现命令：
 
 ```bash
