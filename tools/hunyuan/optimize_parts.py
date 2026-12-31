@@ -36,6 +36,8 @@ def main():
     ap.add_argument("--tex", type=int, default=1024, help="texture edge in pixels (default 1024)")
     ap.add_argument("--blender", default=DEFAULT_BLENDER)
     ap.add_argument("--name", default="DafeiyuChibi", help="material name in the output")
+    ap.add_argument("--split-shells", action="append", default=[],
+                    help="pass through SRC:DST:IDX,IDX,... shell split to Blender")
     ap.add_argument("--keep-temp", action="store_true")
     a = ap.parse_args()
 
@@ -80,6 +82,8 @@ def main():
            "--manifest", mpath, "--name", a.name]
     if a.blend:
         cmd += ["--blend", os.path.abspath(a.blend)]
+    for spec in a.split_shells:
+        cmd += ["--split-shells", spec]
     print("RUN", " ".join(cmd))
     env = dict(os.environ)
     env["PYTHONIOENCODING"] = "utf-8"

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>大肥鱼鲸鱼娘 · Q版 Hunyuan3D 分件展示 — Space Characters</title>
-<meta name="description" content="DeepSeek 同人二创 Q 版大肥鱼鲸鱼娘：混元 3D 分件模型精简到 10 万面 / 1K 贴图，保留 13 个部件节点，支持点击高亮、部件换色与拆解装配展示。">
+<meta name="description" content="DeepSeek 同人二创 Q 版大肥鱼鲸鱼娘：混元 3D 分件模型精简到 10 万面 / 1K 贴图，保留 14 个部件节点，支持点击高亮、部件换色与拆解装配展示。">
 <style>
   :root{
     --bg:#050c14; --ink:#eef8ff; --muted:rgba(222,241,255,.64); --faint:rgba(222,241,255,.38);
@@ -161,27 +161,27 @@
       </span>
       <div>
         <div class="brand-name">SPACE CHARACTERS</div>
-        <div class="brand-sub">Hunyuan3D 分件资产 · 13 部件交互展示</div>
+        <div class="brand-sub">Hunyuan3D 分件资产 · 14 部件交互展示</div>
       </div>
     </div>
-    <p class="eyebrow">Q-VER · DEEPSEEK FAN ART · 13 PARTS</p>
+    <p class="eyebrow">Q-VER · DEEPSEEK FAN ART · 14 PARTS</p>
     <h1>大肥鱼<em>鲸鱼娘</em></h1>
-    <p class="lede">DeepSeek 同人二创 Q 版角色，由混元 3D 组件拆分模型精简而来。保留 13 个独立部件节点：点击模型或右侧列表可高亮、换色，也可以把部件一键拆开再装配回去。当前是静态分件展示版，尚未绑定骨骼。</p>
+    <p class="lede">DeepSeek 同人二创 Q 版角色，由混元 3D 组件拆分模型精简而来。保留 14 个独立部件节点：点击模型或右侧列表可高亮、换色，也可以把部件一键拆开再装配回去。当前是静态分件展示版，尚未绑定骨骼。</p>
     <div class="stats">
-      <div class="stat"><b id="stTri">99,998</b><span>三角面 / TRIANGLES</span></div>
-      <div class="stat"><b id="stObj">13</b><span>独立部件 / PARTS</span></div>
+      <div class="stat"><b id="stTri">99,995</b><span>三角面 / TRIANGLES</span></div>
+      <div class="stat"><b id="stObj">14</b><span>独立部件 / PARTS</span></div>
       <div class="stat"><b>5.55 MB</b><span>GLB 网页体积</span></div>
       <div class="stat"><b>3 × 1K</b><span>PBR 贴图 / TEXTURES</span></div>
     </div>
     <div class="chips">
-      <span class="chip">13 独立部件</span>
-      <span class="chip">199.9 万面 → 9.99 万面</span>
+      <span class="chip">14 独立部件</span>
+      <span class="chip">199.9 万面 → 10.0 万面</span>
       <span class="chip">1K BaseColor · MR · Normal</span>
       <span class="chip">点击高亮 · 部件换色</span>
       <span class="chip">拆解 / 装配</span>
       <span class="chip">非官方同人二创</span>
     </div>
-    <p class="note">节点名完整保留 part_0 … part_12。part_9 仍是头、脸、头发与鲸尾融合的核心节点（内部 343 个连通壳体），本版只做部件级拆解与换色，不直接转动或绑骨，以免重演整模蒙皮崩坏。商用需自行确认二创授权。</p>
+    <p class="note">节点为 part_0 … part_13。鲸尾与双叶尾鳍已从原融合核心拆成独立的 part_13，part_9 保留头、脸与全部头发；本版只做部件级拆解与换色，不直接转动或绑骨，以免重演整模蒙皮崩坏。商用需自行确认二创授权。</p>
   </aside>
 
   <a class="back" href="index.html">← 返回 Space Actors</a>
@@ -192,7 +192,7 @@
         <div class="parts-title">PARTS / 部件</div>
         <div class="parts-sub">点击列表或直接点模型</div>
       </div>
-      <span class="parts-count">13</span>
+      <span class="parts-count">14</span>
       <button class="panel-close" id="panelClose" aria-label="关闭部件面板">×</button>
     </div>
     <div class="part-list" id="partList"></div>
@@ -236,7 +236,7 @@
   <div id="loader">
     <div class="load-box">
       <div class="load-ring"></div>
-      <div class="load-title">正在载入鲸鱼娘的 13 个部件</div>
+      <div class="load-title">正在载入鲸鱼娘的 14 个部件</div>
       <div class="load-sub" id="loadSub">LOADING dafeiyu_chibi.glb</div>
     </div>
   </div>
@@ -369,8 +369,8 @@ const VIEWS = {
 };
 const ROT_SPEED = 0.18;
 
-// ---------- semantic metadata for the 13 split nodes (glTF Y-up: +X right, +Y up, +Z front)
-const PART_ORDER = Array.from({ length: 13 }, (_, i) => 'part_' + i);
+// ---------- semantic metadata for the 14 split nodes (glTF Y-up: +X right, +Y up, +Z front)
+const PART_ORDER = Array.from({ length: 14 }, (_, i) => 'part_' + i);
 const PART_META = {
   part_0:  { name: '右手',            desc: '独立右手网格，可单独高亮与换色。', dir: [ 0.38,  0.03,  0.04] },
   part_1:  { name: '上衣 · 泡泡袖',   desc: '上衣、泡泡袖与领结，和裙子/围裙分开。', dir: [ 0.00,  0.06,  0.14] },
@@ -381,10 +381,11 @@ const PART_META = {
   part_6:  { name: '裙子 · 荷叶边',   desc: '裙体与荷叶边，面数占比第二大。', dir: [ 0.00, -0.24,  0.00] },
   part_7:  { name: '腿 · 袜子',       desc: '双腿与袜子网格。', dir: [ 0.00, -0.30,  0.02] },
   part_8:  { name: '右鞋',            desc: '右鞋，带鞋面细节。', dir: [ 0.24, -0.32,  0.04] },
-  part_9:  { name: '头 · 头发 · 鲸尾', desc: '融合核心：头、脸、全部头发与鲸尾在同一个节点里（内部 343 个连通壳体）；当前版本不拆骨、不转动。', dir: [ 0.00,  0.00,  0.00] },
+  part_9:  { name: '头 · 脸 · 头发', desc: '头、脸与全部头发；鲸尾与尾鳍已拆到 part_13，本节点当前不拆骨、不转动。', dir: [ 0.00,  0.00,  0.00] },
   part_10: { name: '围裙',            desc: '围裙主体，可能连带裙侧的小蝴蝶结。', dir: [ 0.00, -0.08,  0.32] },
   part_11: { name: '右眼',            desc: '独立眼表几何，单连通壳体；支持高亮与换色。', dir: [ 0.14,  0.06,  0.34] },
   part_12: { name: '发箍 · 耳鳍',     desc: '女仆发箍蕾丝、两侧耳鳍与侧蝴蝶结。', dir: [ 0.00,  0.34, -0.02] },
+  part_13: { name: '鲸尾',            desc: '从原融合核心拆出的鲸尾与双叶尾鳍，可单独高亮、换色与拆解。', dir: [ 0.34, -0.06, -0.36] },
 };
 const PALETTE = [
   { name: '原色', hex: 0xffffff },

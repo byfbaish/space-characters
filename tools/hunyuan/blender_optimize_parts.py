@@ -19,6 +19,7 @@ import os
 import sys
 import time
 
+import bmesh
 import bpy
 
 
@@ -32,11 +33,72 @@ def parse_args():
     ap.add_argument("--tris", type=int, default=100000)
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--name", default="DafeiyuChibi")
+    ap.add_argument("--split-shells", action="append", default=[],
+                    help="split connected shells out of a part: SRC:DST:IDX,IDX,... "
+                         "(shell indices ranked by triangle count descending)")
     return ap.parse_args(argv)
 
 
 def tri_count(obj):
     return sum(len(p.vertices) - 2 for p in obj.data.polygons)
+
+
+def split_connected_shells(src_obj, dst_name, shell_indices):
+    """Move selected connected shells of src_obj into a new object dst_name."""
+    me = src_obj.data
+    parent = list(range(len(me.vertices)))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for e in me.edges:
+        a, b = e.vertices[0], e.vertices[1]
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    comp_of_poly = []
+    comp_tris = {}
+    for p in me.polygons:
+        r = find(p.vertices[0])
+        comp_of_poly.append(r)
+        comp_tris[r] = comp_tris.get(r, 0) + len(p.vertices) - 2
+    ranked = sorted(comp_tris.items(), key=lambda kv: -kv[1])
+    selected_roots = {ranked[i][0] for i in shell_indices if 0 <= i < len(ranked)}
+    keep_polys = {i for i, r in enumerate(comp_of_poly) if r in selected_roots}
+    if not keep_polys:
+        raise RuntimeError("split-shells %s selected no faces" % dst_name)
+
+    dst_obj = src_obj.copy()
+    dst_obj.data = me.copy()
+    dst_obj.name = dst_name
+    dst_obj.data.name = dst_name
+    for coll in src_obj.users_collection:
+        coll.objects.link(dst_obj)
+
+    bm = bmesh.new()
+    bm.from_mesh(dst_obj.data)
+    bm.faces.ensure_lookup_table()
+    dead = [f for f in bm.faces if f.index not in keep_polys]
+    bmesh.ops.delete(bm, geom=dead, context="FACES")
+    bm.to_mesh(dst_obj.data)
+    bm.free()
+    dst_obj.data.update()
+
+    bm = bmesh.new()
+    bm.from_mesh(src_obj.data)
+    bm.faces.ensure_lookup_table()
+    dead = [f for f in bm.faces if f.index in keep_polys]
+    bmesh.ops.delete(bm, geom=dead, context="FACES")
+    bm.to_mesh(src_obj.data)
+    bm.free()
+    src_obj.data.update()
+    print("PART_SPLIT", src_obj.name, "->", dst_name, "shells", sorted(shell_indices),
+          "moved_tris", sum(ranked[i][1] for i in shell_indices if i < len(ranked)))
+    return dst_obj
 
 
 def build_material(name, images):
@@ -89,6 +151,19 @@ def main():
     def part_key(o):
         digits = "".join(ch for ch in o.name.split(".")[0].split("_")[-1] if ch.isdigit())
         return int(digits) if digits else 0
+
+    # Optional extra splits: pull selected connected shells out as a new node
+    # before triangle budgeting / decimation so the new part gets its own share.
+    for spec in a.split_shells:
+        src_name, dst_name, idx_csv = spec.split(":", 2)
+        src = next((o for o in bpy.context.scene.objects
+                    if o.type == "MESH" and o.name.split(".")[0] == src_name), None)
+        if not src:
+            raise RuntimeError("split-shells source not found: %s" % src_name)
+        if any(o.name.split(".")[0] == dst_name for o in bpy.context.scene.objects):
+            raise RuntimeError("split-shells target already exists: %s" % dst_name)
+        idxs = [int(x) for x in idx_csv.split(",") if x.strip()]
+        split_connected_shells(src, dst_name, idxs)
 
     objs = sorted([o for o in bpy.context.scene.objects if o.type == "MESH"], key=part_key)
     if not objs:

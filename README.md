@@ -364,19 +364,20 @@ python tests/cdp_model_view.py --page hunyuan.html --view three --out ./out/huny
 
 ### Hunyuan3D 分件资产 · 大肥鱼鲸鱼娘 Q版（DeepSeek 同人二创）
 
-把混元 3D 的「组件拆分」GLB 压缩成网页可用的 **13 个独立部件 + 约 10 万总面数 + 1K 贴图**，用于部件级展示与后续评估。角色为 DeepSeek 同人二创「大肥鱼鲸鱼娘」Q版，非官方素材，商用需自行确认授权。
+把混元 3D 的「组件拆分」GLB 压缩成网页可用的 **14 个独立部件 + 约 10 万总面数 + 1K 贴图**，用于部件级展示与后续评估。角色为 DeepSeek 同人二创「大肥鱼鲸鱼娘」Q版，非官方素材，商用需自行确认授权。
 
 - 在线预览（点击高亮 / 部件换色 / 隐藏 / 拆解装配）：<https://byfbaish.github.io/space-characters/dafeiyu.html>
 - Web 资产：`assets/dafeiyu-chibi/dafeiyu_chibi.glb`
   - 原始拆分：1,999,064 三角面 / 73.08 MB / 13 节点 `part_0 … part_12` / 3 × 原尺寸 PNG（MR 3.7 MB、BaseColor 8.0 MB、Normal 4.0 MB）
-  - 网页版：**99,998 三角面 / 13 节点 13 网格 1 材质 / 3 × 1K 贴图（BaseColor PNG 1.54 MB、MR JPEG、Normal JPEG）/ 5.55 MB**
-  - 面数分配：按部件原面数比例分配（每件保底 250 面）；最大部件 `part_9` 45,612 面，其次 `part_6` 16,552 面、`part_1` 12,223 面、`part_12` 10,380 面
+  - 网页版：**99,995 三角面 / 14 节点 14 网格 1 材质 / 3 × 1K 贴图（BaseColor PNG 1.54 MB、MR JPEG、Normal JPEG）/ 5.55 MB**
+  - 面数分配：按部件原面数比例分配（每件保底 250 面）；最大部件 `part_9` 42,274 面，其次 `part_6` 16,510 面、`part_1` 12,192 面、`part_12` 10,355 面、`part_13` 鲸尾 3,470 面
+  - 鲸尾拆分：从原 `part_9`（343 个连通壳体）中挑出 14 个尾部/尾鳍壳体（按面数降序索引 `13,17,21,30,31,58,79,88,133,190,195,242,248,256`，原面数 66,720）独立为 `part_13`；卷发发束壳体不并入鲸尾
   - 材质：PBR，`doubleSided: true`；节点名与部件语义保留
 - Blender 源文件：`assets/dafeiyu-chibi/dafeiyu_chibi.blend`（Blender 5.2.6 LTS，1K 贴图已打包）
 - 预览图：`assets/dafeiyu-chibi/preview_web.jpg`
 - 源文件（本机，不随仓库）：`C:\Users\伯云飞\Downloads\dafeiyu-chibi.glb`（静态整模）、`C:\Users\伯云飞\Downloads\OUrjcf_oqLDe-W9x7uWet.glb`（13 件拆分版）
-- 部件语义：`part_0` 右手、`part_1` 上衣/泡泡袖、`part_2` 左手、`part_3` 背后蝴蝶结、`part_4` 左眼、`part_5` 左鞋、`part_6` 裙子/荷叶边、`part_7` 腿/袜子、`part_8` 右鞋、`part_9` 头/脸/头发/鲸尾融合核心、`part_10` 围裙、`part_11` 右眼、`part_12` 发箍/耳鳍
-- 能力边界：静态分件，无骨骼与蒙皮。`part_9` 仍是融合核心（内部 343 个连通壳体），`dafeiyu.html` 只做部件级拆解、装配、高亮、换色与隐藏，不转动 `part_9`，也不替代已验证的 `hunyuan.html`
+- 部件语义：`part_0` 右手、`part_1` 上衣/泡泡袖、`part_2` 左手、`part_3` 背后蝴蝶结、`part_4` 左眼、`part_5` 左鞋、`part_6` 裙子/荷叶边、`part_7` 腿/袜子、`part_8` 右鞋、`part_9` 头/脸/头发、`part_10` 围裙、`part_11` 右眼、`part_12` 发箍/耳鳍、`part_13` 鲸尾/双叶尾鳍
+- 能力边界：静态分件，无骨骼与蒙皮。`part_9` 保留头、脸与全部头发（拆分后剩余 329 个连通壳体），`part_13` 为独立鲸尾，`dafeiyu.html` 只做部件级拆解、装配、高亮、换色与隐藏，不转动 `part_9`，也不替代已验证的 `hunyuan.html`
 - 复现命令：
 
 ```bash
@@ -384,7 +385,8 @@ python tools/hunyuan/optimize_parts.py \
   --input "C:/Users/伯云飞/Downloads/OUrjcf_oqLDe-W9x7uWet.glb" \
   --out assets/dafeiyu-chibi/dafeiyu_chibi.glb \
   --blend assets/dafeiyu-chibi/dafeiyu_chibi.blend \
-  --tris 100000 --tex 1024 --name DafeiyuChibi
+  --tris 100000 --tex 1024 --name DafeiyuChibi \
+  --split-shells "part_9:part_13:13,17,21,30,31,58,79,88,133,190,195,242,248,256"
 ```
 
 > 备注：`blender.html`（旧 Blender 手写建模路线）与 `assets/qwen-chibi/` 保留作为历史对照；新角色请直接走 Hunyuan3D 流水线。
@@ -402,7 +404,7 @@ space-characters/
 ├── dafeiyu.html          大肥鱼鲸鱼娘 Q版分件交互展示（高亮 / 换色 / 拆解装配）
 ├── assets/qwen-chibi/    Blender 源文件、GLB、预览图
 ├── assets/qwen-chibi-hunyuan/  Hunyuan3D 源文件、10万面/1K GLB、预览图
-├── assets/dafeiyu-chibi/ 大肥鱼鲸鱼娘 13 件拆分版：10万面/1K GLB、.blend、预览图
+├── assets/dafeiyu-chibi/ 大肥鱼鲸鱼娘 14 件拆分版：10万面/1K GLB、.blend、预览图
 ├── tools/blender/        Blender bpy 建模与 GLB 导出脚本
 ├── tools/hunyuan/        Hunyuan3D GLB → 10万面 / 1K 网页资产流水线
 ├── space-actors.js       构建产物：单文件角色库（IIFE → window.SpaceActors）
