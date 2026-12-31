@@ -8,6 +8,7 @@
 - 千问大小姐直达（聚焦视图）：<https://byfbaish.github.io/space-characters/qwen.html> （或 `index.html?focus=qwen`）
 - 千问大小姐·Q版直达：<https://byfbaish.github.io/space-characters/chibi.html> （或 `index.html?focus=qwenChibi`）
 - 千问大小姐·Q版 **Blender 精模** 在线预览：<https://byfbaish.github.io/space-characters/blender.html>
+- 千问大小姐·Q版 **Hunyuan3D 精模**（推荐，三视图生成）在线预览：<https://byfbaish.github.io/space-characters/hunyuan.html>
 - 仓库：<https://github.com/byfbaish/space-characters>
 - 版本：`v1.3.0`
 - Three.js 固定版本：`r158`（`0.158.0`，UMD）
@@ -312,6 +313,54 @@ python tests/cdp_model_view.py --view three --out ./out/viewer.png   # 本地浏
 **与 v1 的关系**：v1（`tools/blender/build_qwen_chibi.py`，192,532 面 / 469 部件，含折扇与锦囊）保留脚本，但已被 v2 取代，因外观更像旧程序化模型而非原图。v2 仍属风格化近似：发束体量偏粗带状、脸部偏手办质感，与手绘原画尚有差距。
 
 **下一阶段**：骨骼绑定（头/身/双臂/腿/发束/裙摆/流苏）→ 导出带动作的 GLB → 接入 `space-actors` 外部模型 Actor 适配器，并提供从 `qwenChibi` 无缝切换的入口。
+
+---
+
+## Hunyuan3D 精模资产 · 千问大小姐 Q版（2027-01 新增，推荐）
+
+用腾讯混元 3D（Hunyuan3D 3.6）按 **正 / 侧 / 背三视图** 生成的 Q 版精模作为造型基底，再压缩成网页可用的 **约 10 万三角面 + 1K PBR 贴图** 标准化资产；这条线是当前还原度与成本综合最优的方案，也是后续角色的统一流水线。
+
+- 在线预览（可旋转 / 缩放 / 切视角）：<https://byfbaish.github.io/space-characters/hunyuan.html>
+- Web 资产：`assets/qwen-chibi-hunyuan/qwen_chibi.glb`
+  - 原始生成：1,994,492 三角面 / 68.08 MB / 2K 贴图（BaseColor + MetallicRoughness + Normal）
+  - 网页版：**100,000 三角面 / 75,516 顶点 / 1 节点 1 网格 1 材质 / 3 × 1K 贴图（BaseColor PNG 1.6 MB、MR JPEG、Normal JPEG）/ 5.26 MB**
+  - 材质：PBR，`doubleSided: true`，裁切后的无袖大袖摆、流苏、裙摆不会因单面剔除缺面
+- Blender 源文件：`assets/qwen-chibi-hunyuan/qwen_chibi_hunyuan.blend`（Blender 5.2.6 LTS，1K 贴图已打包进 .blend）
+- 预览图：`assets/qwen-chibi-hunyuan/preview_front.jpg`、`preview_34.jpg`、`preview_side.jpg`、`preview_back.jpg`、`preview_face.jpg`、`preview_web.jpg`
+- 源文件（本机，不随仓库）：`C:\Users\伯云飞\Downloads\chibiv1-hunyuan.glb`；三视图原图 `turnaround-v2.png` 及切分图 `turnaround-v2-{front,side,back}.png`
+
+### 规格标准（后续角色沿用）
+
+| 项 | 标准 |
+| --- | --- |
+| 造型来源 | Hunyuan3D 多视图生成（front 第一张，建议正/侧/背 3 张） |
+| 三角面数 | 约 100,000（Blender Decimate COLLAPSE） |
+| 贴图 | 1024 × 1024 × 3（BaseColor PNG、MetallicRoughness JPEG、Normal JPEG） |
+| 单文件体积 | 约 5–6 MB（网页加载友好） |
+| 材质 | PBR + 强制双面；导入网页端 `material.side = THREE.DoubleSide` |
+| 当前能力边界 | 静态网格，暂无骨骼 / 动画；动作与交互待后续绑骨 |
+
+### 复现命令（批量通用）
+
+```bash
+# 输入任意 Hunyuan3D 导出的 GLB，输出 10 万面 / 1K 贴图的网页 GLB 与 Blender 源文件
+python tools/hunyuan/optimize_glb.py \
+  --input "C:/Users/伯云飞/Downloads/chibiv1-hunyuan.glb" \
+  --out assets/qwen-chibi-hunyuan/qwen_chibi.glb \
+  --blend assets/qwen-chibi-hunyuan/qwen_chibi_hunyuan.blend \
+  --tris 100000 --tex 1024
+
+# 本地浏览器加载回归
+python tests/cdp_model_view.py --page hunyuan.html --view three --out ./out/hunyuan_view.png
+```
+
+脚本分工：
+- `tools/hunyuan/optimize_glb.py`：系统 Python 入口，解析 GLB、按材质 JSON 识别 BaseColor / MR / Normal，用 PIL 把贴图压到 1K 并保存，然后调用 Blender。
+- `tools/hunyuan/blender_optimize.py`：Blender 端，导入合并网格 → Decimate 到目标面数 → 替换 1K 贴图 → 强制双面 → 打包贴图进 .blend → 导出 GLB。
+- 依赖：系统 Python（PIL）、Blender 5.2.6 LTS（路径 `C:\develop\Software\Blender\blender-5.2.6-windows-x64\blender.exe`，可由环境变量 `BLENDER_EXE` 覆盖）。
+
+> 备注：`blender.html`（旧 Blender 手写建模路线）与 `assets/qwen-chibi/` 保留作为历史对照；新角色请直接走 Hunyuan3D 流水线。
+
 ---
 ## 目录
 
@@ -320,9 +369,12 @@ space-characters/
 ├── index.html            交互演示页（桌面 + 移动端）
 ├── qwen.html             千问大小姐聚焦入口（跳转 index.html?focus=qwen）
 ├── chibi.html            千问大小姐·Q版聚焦入口（跳转 index.html?focus=qwenChibi）
-├── blender.html          千问大小姐·Q版 Blender 精模 GLB 在线预览
+├── blender.html          千问大小姐·Q版 Blender 精模 GLB 在线预览（旧路线）
+├── hunyuan.html          千问大小姐·Q版 Hunyuan3D 精模在线预览（推荐）
 ├── assets/qwen-chibi/    Blender 源文件、GLB、预览图
+├── assets/qwen-chibi-hunyuan/  Hunyuan3D 源文件、10万面/1K GLB、预览图
 ├── tools/blender/        Blender bpy 建模与 GLB 导出脚本
+├── tools/hunyuan/        Hunyuan3D GLB → 10万面 / 1K 网页资产流水线
 ├── space-actors.js       构建产物：单文件角色库（IIFE → window.SpaceActors）
 ├── vendor/three.min.js   Three.js r158 UMD（演示页用）
 ├── src/                  分段源码 + build.py

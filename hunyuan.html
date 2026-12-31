@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>千问大小姐 · Q版 Blender 精模 — Space Characters</title>
+<meta name="description" content="千问大小姐 Q 版高还原 3D 资产：Blender 程序化精模，GLB 在线预览。">
+<style>
+  :root{
+    --bg:#070912; --ink:#f2f0fb; --muted:rgba(236,232,255,.62); --faint:rgba(236,232,255,.36);
+    --accent:#96a8ff; --accent2:#e4bc70; --line:rgba(255,255,255,.09);
+    --serif:"Noto Serif SC","Songti SC","STSong",Georgia,serif;
+    --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    --mono:"JetBrains Mono","SFMono-Regular",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  #app{position:fixed;inset:0;overflow:hidden}
+  #stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+  #stage.is-dragging{cursor:grabbing}
+  .bg-glow{position:absolute;inset:0;pointer-events:none;z-index:1;
+    background:
+      radial-gradient(ellipse 46% 58% at 62% 46%, rgba(108,126,242,.24) 0%, rgba(108,126,242,.06) 44%, transparent 70%),
+      radial-gradient(ellipse 32% 38% at 30% 78%, rgba(228,188,112,.10) 0%, transparent 72%),
+      linear-gradient(180deg, rgba(6,8,18,.25) 0%, transparent 24%, transparent 72%, rgba(4,6,14,.72) 100%);
+  }
+  .stars{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.75}
+  .panel{position:absolute;z-index:10;left:38px;top:30px;width:308px;pointer-events:none}
+  .panel>*{pointer-events:auto}
+  .brand{display:flex;align-items:center;gap:11px;align-self:flex-start}
+  .brand-mark{width:36px;height:36px;flex:0 0 36px;color:var(--accent);display:grid;place-items:center;border:1px solid rgba(150,168,255,.36);border-radius:50%;background:rgba(150,168,255,.08);box-shadow:0 0 28px rgba(150,168,255,.18)}
+  .brand-mark svg{width:19px;height:19px;display:block}
+  .brand-name{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.24em;color:rgba(242,240,251,.92)}
+  .brand-sub{font-size:10px;letter-spacing:.08em;color:var(--faint);margin-top:3px}
+  .eyebrow{margin:28px 0 0;font-family:var(--mono);font-size:9.5px;letter-spacing:.17em;color:rgba(150,168,255,.86)}
+  h1{margin:11px 0 10px;font-family:var(--serif);font-weight:700;font-size:40px;line-height:1.18;letter-spacing:-.02em;color:#f6f3fd;text-wrap:balance}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lede{margin:0;max-width:272px;font-size:12.5px;line-height:1.8;color:var(--muted)}
+  .stats{margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat{padding:10px 12px 11px;border:1px solid var(--line);border-radius:12px;background:rgba(13,16,32,.62);backdrop-filter:blur(10px)}
+  .stat b{display:block;font-family:var(--mono);font-weight:500;font-size:16px;letter-spacing:.01em;color:#f4f1ff}
+  .stat span{display:block;margin-top:4px;font-size:10px;letter-spacing:.06em;color:var(--faint)}
+  .note{margin-top:16px;padding-left:11px;border-left:2px solid rgba(228,188,112,.55);font-size:11px;line-height:1.75;color:rgba(236,232,255,.5)}
+  .chips{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px}
+  .chip{padding:5px 9px;border:1px solid rgba(150,168,255,.22);border-radius:999px;background:rgba(150,168,255,.07);font-size:10.5px;color:rgba(232,232,255,.78);letter-spacing:.03em}
+  .dock{position:absolute;z-index:12;left:50%;bottom:26px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;border:1px solid var(--line);border-radius:999px;background:rgba(11,14,28,.74);backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(0,0,0,.42)}
+  .dock button{padding:8px 15px;border-radius:999px;font-size:12px;letter-spacing:.04em;color:rgba(240,238,255,.7);transition:background .18s,color .18s}
+  .dock button:hover{background:rgba(255,255,255,.06);color:#fff}
+  .dock button.is-active{background:rgba(150,168,255,.2);color:#eef0ff;box-shadow:inset 0 0 0 1px rgba(150,168,255,.35)}
+  .dock .sep{width:1px;height:18px;background:var(--line);margin:0 3px}
+  .hint{position:absolute;z-index:11;left:50%;bottom:84px;transform:translateX(-50%);font-size:10.5px;letter-spacing:.08em;color:rgba(236,232,255,.36);white-space:nowrap;pointer-events:none}
+  .back{position:absolute;z-index:12;right:32px;top:32px;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(12,15,30,.6);font-size:11.5px;color:rgba(240,238,255,.7);backdrop-filter:blur(10px);transition:border-color .2s,color .2s}
+  .back:hover{border-color:rgba(150,168,255,.4);color:#fff}
+  #loader{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:radial-gradient(ellipse at 55% 45%,#141a38 0%,#070912 65%);transition:opacity .5s ease}
+  #loader.done{opacity:0;pointer-events:none}
+  .load-box{text-align:center}
+  .load-ring{width:46px;height:46px;margin:0 auto 18px;border-radius:50%;border:2px solid rgba(150,168,255,.18);border-top-color:var(--accent);animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .load-title{font-family:var(--serif);font-size:17px;letter-spacing:.06em;color:#f1eeff}
+  .load-sub{margin-top:8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--faint)}
+  @media (max-width:860px){
+    .panel{left:20px;top:20px;width:min(290px,calc(100vw - 40px))}
+    h1{font-size:31px}
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .note,.chips{display:none}
+    .back{right:16px;top:18px;padding:7px 11px}
+    .dock{bottom:18px;max-width:calc(100vw - 24px)}
+    .dock button{padding:8px 11px;font-size:11.5px}
+    .hint{bottom:72px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="stage"></canvas>
+  <div class="bg-glow"></div>
+  <canvas class="stars" id="stars"></canvas>
+
+  <aside class="panel">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l2.3 5.6L20 10l-4.2 4.4L17 20l-5-2.8L7 20l1.2-5.6L4 10l5.7-1.4L12 3z"/></svg>
+      </span>
+      <div>
+        <div class="brand-name">SPACE CHARACTERS</div>
+        <div class="brand-sub">Hunyuan3D 精模资产 · 外部模型系列</div>
+      </div>
+    </div>
+    <p class="eyebrow">Q-VER · HUNYUAN3D 3.6 MULTI-VIEW</p>
+    <h1>千问大小姐 <em>· Q版</em></h1>
+    <p class="lede">由混元 3D 3.6 以正 / 侧 / 背三视图生成，再经 Blender 减面到 10 万面、贴图压到 1K 的网页可用版本。斜戴花饰贝雷帽、蓝紫卷发与侧辫、粗麻花辫、折扇、藏蓝大袖外袍（金色回纹）、蓝白裙摆与流苏挂坠。</p>
+    <div class="stats">
+      <div class="stat"><b id="stTri">100,000</b><span>三角面 / TRIANGLES</span></div>
+      <div class="stat"><b id="stObj">1</b><span>MESH 网格</span></div>
+      <div class="stat"><b>5.26 MB</b><span>GLB 网页体积</span></div>
+      <div class="stat"><b>3 × 1K</b><span>PBR 贴图 / TEXTURES</span></div>
+    </div>
+    <div class="chips">
+      <span class="chip">三视图生成</span>
+      <span class="chip">200 万面 → 10 万面</span>
+      <span class="chip">1K BaseColor · MR · Normal</span>
+      <span class="chip">折扇 · 花饰贝雷帽</span>
+      <span class="chip">流苏 · 大袖回纹</span>
+    </div>
+    <p class="note">Hunyuan3D v1 基底：原始 1,994,492 面 / 68.08 MB / 2K 贴图，经 tools/hunyuan 流水线减面并压缩到 100,000 面 / 5.26 MB / 1K 贴图；当前为静态网格，尚无骨骼与动作。</p>
+  </aside>
+
+  <a class="back" href="index.html">← 返回 Space Actors</a>
+  <div class="hint">拖动旋转 · 滚轮 / 双指缩放 · 双击复位</div>
+  <div class="dock" role="toolbar" aria-label="视图控制">
+    <button data-view="front" class="is-active">正面</button>
+    <button data-view="three">3/4</button>
+    <button data-view="side">侧面</button>
+    <button data-view="back">背面</button>
+    <span class="sep"></span>
+    <button id="btnRotate" class="is-active">自动旋转</button>
+  </div>
+
+  <div id="loader">
+    <div class="load-box">
+      <div class="load-ring"></div>
+      <div class="load-title">正在唤醒千问大小姐</div>
+      <div class="load-sub" id="loadSub">LOADING qwen_chibi.glb</div>
+    </div>
+  </div>
+</div>
+
+<script>window.addEventListener("error",function(e){window.__QWEN_ERROR__=(e.message||"error")+" @ "+(e.filename||"")+":"+(e.lineno||0);});window.addEventListener("unhandledrejection",function(e){window.__QWEN_ERROR__=String(e.reason&&e.reason.message||e.reason);});</script>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
+
+const canvas = document.getElementById('stage');
+const loaderEl = document.getElementById('loader');
+const loadSub = document.getElementById('loadSub');
+
+// ---------- starfield backdrop (decorative DOM canvas)
+(function stars(){
+  const c = document.getElementById('stars');
+  const ctx = c.getContext('2d');
+  function draw(){
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+    c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    let seed = 20261231;
+    const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+    for (let i = 0; i < 150; i++){
+      const x = rnd() * innerWidth, y = rnd() * innerHeight * .95;
+      const r = rnd() * 1.15 + .25, a = rnd() * .5 + .12;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${190 + Math.floor(rnd()*50)},${200 + Math.floor(rnd()*40)},255,${a})`; ctx.fill();
+    }
+  }
+  draw(); addEventListener('resize', draw);
+})();
+
+// ---------- renderer
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.setSize(innerWidth, innerHeight, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.05, 50);
+
+// ---------- procedural studio environment (soft warm / cool reflections)
+function makeEnv(){
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, '#161c3a'); g.addColorStop(.42, '#2a335e'); g.addColorStop(.55, '#5b4b52'); g.addColorStop(.7, '#1a1d30'); g.addColorStop(1, '#0a0b14');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 512);
+  function blob(x, y, rx, ry, color, alpha){
+    ctx.save(); ctx.translate(x, y); ctx.scale(rx / 100, ry / 100);
+    const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, 100);
+    rg.addColorStop(0, color); rg.addColorStop(.45, color); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = alpha; ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, 100, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+  blob(760, 140, 220, 150, '#ffe6c4', .95);
+  blob(190, 160, 190, 150, '#93b4ef', .8);
+  blob(500, 70, 260, 90, '#cdd6ff', .6);
+  blob(560, 250, 80, 100, '#ffb37a', .8);
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const env = pmrem.fromEquirectangular(tex).texture;
+  tex.dispose(); pmrem.dispose();
+  return env;
+}
+scene.environment = makeEnv();
+
+// ---------- lights
+scene.add(new THREE.HemisphereLight(0xf0f3ff, 0x5c5880, 1.65));
+scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+const key = new THREE.DirectionalLight(0xfff3e2, 2.45);
+key.position.set(-2.6, 3.6, 3.4);
+key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+key.shadow.camera.left = -1.6; key.shadow.camera.right = 1.6; key.shadow.camera.top = 2.2; key.shadow.camera.bottom = -0.4;
+key.shadow.bias = -0.0005; key.shadow.radius = 4;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xa9bcff, 1.2); fill.position.set(3.2, 1.8, 2.4); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xb7c6ff, 2.2); rim.position.set(1.4, 2.8, -3.0); scene.add(rim);
+const rim2 = new THREE.DirectionalLight(0xffd6b0, 1.0); rim2.position.set(-2.6, 1.8, -2.6); scene.add(rim2);
+
+// soft shadow catcher disc + glow ring
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(1.05, 64),
+  new THREE.MeshBasicMaterial({ color: 0x0a0c1a, transparent: true, opacity: .55, depthWrite: false })
+);
+ground.rotation.x = -Math.PI / 2; ground.position.y = 0.002; scene.add(ground);
+const ring = new THREE.Mesh(
+  new THREE.RingGeometry(0.66, 0.69, 96),
+  new THREE.MeshBasicMaterial({ color: 0x8fa4ff, transparent: true, opacity: .38, side: THREE.DoubleSide, depthWrite: false })
+);
+ring.rotation.x = -Math.PI / 2; ring.position.y = 0.004; scene.add(ring);
+
+// ---------- camera orbit state
+const TARGET = new THREE.Vector3(0, 0.72, 0);
+const state = { yaw: 0, pitch: 0.06, dist: 3.55, targetYaw: 0, targetPitch: 0.06, targetDist: 3.55, autoRotate: true, dragging: false, lastX: 0, lastY: 0, pinch: 0, model: null };
+const VIEWS = {
+  front: { yaw: 0, pitch: 0.05, dist: 3.95 },
+  three: { yaw: 0.62, pitch: 0.10, dist: 3.80 },
+  side:  { yaw: 1.50, pitch: 0.05, dist: 3.95 },
+  back:  { yaw: 3.12, pitch: 0.08, dist: 3.95 },
+};
+const ROT_SPEED = 0.22;
+
+function setView(name){
+  const v = VIEWS[name]; if (!v) return;
+  // choose nearest equivalent yaw so transitions stay short
+  let y = v.yaw;
+  while (y - state.targetYaw > Math.PI) y -= Math.PI * 2;
+  while (y - state.targetYaw < -Math.PI) y += Math.PI * 2;
+  state.targetYaw = y; state.targetPitch = v.pitch; state.targetDist = v.dist;
+  document.querySelectorAll('.dock [data-view]').forEach(b => b.classList.toggle('is-active', b.dataset.view === name));
+}
+
+function applyCamera(){
+  const cy = Math.cos(state.pitch), sy = Math.sin(state.pitch);
+  camera.position.set(
+    TARGET.x + Math.sin(state.yaw) * cy * state.dist,
+    TARGET.y + sy * state.dist,
+    TARGET.z + Math.cos(state.yaw) * cy * state.dist
+  );
+  camera.lookAt(TARGET);
+}
+
+// pointer orbit / pinch
+canvas.addEventListener('pointerdown', e => {
+  state.dragging = true; state.lastX = e.clientX; state.lastY = e.clientY;
+  canvas.classList.add('is-dragging'); canvas.setPointerCapture(e.pointerId);
+  document.querySelectorAll('.dock [data-view]').forEach(b => b.classList.remove('is-active'));
+});
+canvas.addEventListener('pointermove', e => {
+  if (!state.dragging) return;
+  const dx = e.clientX - state.lastX, dy = e.clientY - state.lastY;
+  state.lastX = e.clientX; state.lastY = e.clientY;
+  state.targetYaw -= dx * 0.0085;
+  state.targetPitch = Math.max(-0.28, Math.min(0.55, state.targetPitch + dy * 0.0055));
+});
+function endDrag(e){ state.dragging = false; canvas.classList.remove('is-dragging'); }
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  state.targetDist = Math.max(1.35, Math.min(6.2, state.targetDist * (1 + Math.sign(e.deltaY) * 0.09)));
+}, { passive: false });
+canvas.addEventListener('dblclick', () => setView('front'));
+// touch pinch
+canvas.addEventListener('touchstart', e => {
+  if (e.touches.length === 2){
+    state.pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    state.dragging = false;
+  }
+}, { passive: true });
+canvas.addEventListener('touchmove', e => {
+  if (e.touches.length === 2){
+    e.preventDefault();
+    const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    if (state.pinch > 0) state.targetDist = Math.max(1.35, Math.min(6.2, state.targetDist * (state.pinch / d)));
+    state.pinch = d;
+  }
+}, { passive: false });
+canvas.addEventListener('touchend', () => { state.pinch = 0; });
+
+document.querySelectorAll('.dock [data-view]').forEach(b => {
+  b.addEventListener('click', () => setView(b.dataset.view));
+});
+const btnRotate = document.getElementById('btnRotate');
+btnRotate.addEventListener('click', () => {
+  state.autoRotate = !state.autoRotate;
+  btnRotate.classList.toggle('is-active', state.autoRotate);
+});
+
+// ---------- load GLB
+let modelRoot = null;
+new GLTFLoader().load('assets/qwen-chibi-hunyuan/qwen_chibi.glb', gltf => {
+  modelRoot = gltf.scene;
+  const box = new THREE.Box3().setFromObject(modelRoot);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  // center horizontally, sit feet on y=0, normalize height to 1.48 units
+  const s = 1.48 / size.y;
+  modelRoot.scale.setScalar(s);
+  modelRoot.position.set(-center.x * s, -box.min.y * s, -center.z * s);
+  modelRoot.userData.baseY = modelRoot.position.y;
+  modelRoot.traverse(o => {
+    if (o.isMesh){
+      o.castShadow = true; o.receiveShadow = true;
+      if (o.material){ o.material.side = THREE.DoubleSide; }
+    }
+  });
+  scene.add(modelRoot);
+  state.model = modelRoot;
+
+  // live stats
+  let tris = 0, meshes = 0, mats = new Set();
+  modelRoot.traverse(o => {
+    if (o.isMesh){
+      meshes++;
+      const g = o.geometry;
+      tris += (g.index ? g.index.count : g.attributes.position.count) / 3;
+      if (o.material) mats.add(o.material.uuid);
+    }
+  });
+  const stTri = document.getElementById('stTri'), stObj = document.getElementById('stObj');
+  if (stTri) stTri.textContent = Math.round(tris).toLocaleString('en-US');
+  if (stObj) stObj.textContent = meshes;
+  loaderEl.classList.add('done');
+  window.__QWEN_READY__ = true;
+}, xhr => {
+  if (xhr.total) loadSub.textContent = 'LOADING qwen_chibi.glb · ' + Math.round(xhr.loaded / xhr.total * 100) + '%';
+}, err => {
+  console.error(err);
+  loadSub.textContent = '模型加载失败，请刷新重试';
+  window.__QWEN_ERROR__ = String(err && err.message || err);
+});
+
+// ---------- loop
+const clock = new THREE.Clock();
+function tick(){
+  requestAnimationFrame(tick);
+  const dt = Math.min(0.05, clock.getDelta());
+  if (state.autoRotate && !state.dragging) state.targetYaw += ROT_SPEED * dt;
+  const k = 1 - Math.exp(-dt * 10);
+  state.yaw += (state.targetYaw - state.yaw) * k;
+  state.pitch += (state.targetPitch - state.pitch) * k;
+  state.dist += (state.targetDist - state.dist) * k;
+  applyCamera();
+  if (modelRoot){
+    // gentle breathing float
+    modelRoot.position.y = modelRoot.userData.baseY + Math.sin(performance.now() * 0.0011) * 0.008;
+  }
+  ring.rotation.z += dt * 0.15;
+  renderer.render(scene, camera);
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.setSize(innerWidth, innerHeight, false);
+});
+
+setView('three');
+tick();
+</script>
+</body>
+</html>
+
+
+
+
+
