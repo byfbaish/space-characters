@@ -7,7 +7,7 @@
 - 在线演示（GitHub Pages）：<https://byfbaish.github.io/space-characters/>
 - 千问大小姐直达（聚焦视图）：<https://byfbaish.github.io/space-characters/qwen.html> （或 `index.html?focus=qwen`）
 - 仓库：<https://github.com/byfbaish/space-characters>
-- 版本：`v1.1.0`
+- 版本：`v1.2.0`
 - Three.js 固定版本：`r158`（`0.158.0`，UMD）
 
 ---
@@ -105,7 +105,8 @@ canvas.addEventListener('pointerup', (e) => {
 
 - 形象来源：阿里千问 APP 社区同人拟人形象「千问大小姐 / 千问娘」，由 B 站创作者 **ZipZipPipe** 在《大AI和小AI们》中设计，以 **CC BY-NC-SA 4.0** 开放二创，后被千问官方认领并用于 APP 主题。本仓库中的 `qwen` 是**非官方、非商用**的程序化 3D 同人致敬，不代表阿里或作者官方授权；再分发/二创请遵循 CC BY-NC-SA 4.0 并署名原作者。
 - 外观设定：蓝紫渐变大眼睛、深蓝紫长卷发与发梢微卷、一股粗麻花辫（辫尾深蓝蝴蝶结）、头顶斜戴白底青花小帽（蓝底 Qwen 徽章 + 白色缎带蝴蝶结与流苏）、白色立领长裙（金色盘扣、蓝宝石胸针）、深蓝腰封与前侧格纹蝴蝶结、身后大蝴蝶结、藏蓝大袖外袍（金边回纹与云纹）、白色青花前片、右手浅蓝缎面折扇（紫珠蓝穗）、左手千金锦囊（白底青花 + Qwen 徽章 + 蓝绳金链流苏）、金色菱形耳坠、白花边短袜与藏蓝鞋。
-- 程序化实现：全部几何、Canvas 贴图与动画由 `src/55_qwen.js` 生成；面部五官为贴合脸部曲面的 wrapped decal，支持睁眼 / 闭眼 / 笑眼 / 单眼 wink 与五种嘴型；扇子、锦囊、奶茶杯每帧跟随手腕，`sip` 动作会暂时收起锦囊、举起珍珠奶茶。
+- 程序化实现：全部几何、Canvas 贴图与动画由 `src/55_qwen.js` 生成。面部为 **v1.2.0 脸模 v2**：连续参数化头壳（Catmull-Rom 纵向截面 `HEAD_KEYS` + 超椭圆前脸曲面，替代球体+下巴球拼接）与一整张 768×768 统一脸部图集（腮红、半睁紫灰瞳、上下睫毛与双眼皮、柔和眉、鼻影、五种嘴型在同一坐标空间绘制并贴合前脸曲面），支持睁眼 / 闭眼 / 笑眼 / 单眼 wink 与五种嘴型；扇子、锦囊、奶茶杯每帧跟随手腕，`sip` 动作会暂时收起锦囊、举起珍珠奶茶。
+- 姿态与穿模：两片藏蓝大袖披片是挂肩的刚性曲面片，不做布料解算，但 `sit` / `ride` / `curtsy` / `spin` 等姿态会按规则上提、外展并收拢披片（`drapeScale` / `drapeX` / `drapeOut`），避免其插入裙摆或地面；`sit` / `ride` 时裙壳不再随胯部下沉，而是由躯干沉入裙腔，保证下摆和身体不穿地。回归测试对 `sit` / `ride` 的披片包围盒和坐姿整体最低点做了断言。
 - 徽章：帽徽/锦囊徽章使用 Simple Icons 的 Qwen 标志 path（Simple Icons 为 CC0），仅用于致敬标识。
 
 ### 通用动作（20 个）
@@ -125,7 +126,7 @@ canvas.addEventListener('pointerup', (e) => {
 
 | 字段 / 方法 | 说明 |
 | --- | --- |
-| `SpaceActors.VERSION` | `'1.1.0'` |
+| `SpaceActors.VERSION` | `'1.2.0'` |
 | `SpaceActors.TYPE` | `'space-actors'` |
 | `SpaceActors.THREE_PIN` | `'0.158.0'` |
 | `SpaceActors.archetypes` | 五种角色元数据（`name` / `code` / `title` / `desc` / `actions` / `extras` / `height`） |
@@ -241,7 +242,7 @@ python tests/cdp_demo.py
 - 气泡 DOM 投影与自动消失；
 - 动作按钮点击、3D 拾取、拖动环绕、滚轮缩放、聚焦模式隔离；
 - 移动端 390×844：无溢出、无重叠、触摸选择角色、点按角色反应、双指缩放、单指拖动、色板点按；五角色 roster 在手机宽度内全部可见；
-- `?focus=qwen` 深链：聚焦千问大小姐、专属动作芯片、换皮后青花瓷白不被污染、移动端点按「展扇」动作；并输出近景 / 四分之三 / 背面 / 表情与动作截图。
+- `?focus=qwen` 深链：聚焦千问大小姐、专属动作芯片、换皮后青花瓷白不被污染、移动端点按「展扇」动作；`sit` / `ride` 披片包围盒高于地面与坐姿整体不穿地断言；并输出近景 / 四分之三 / 背面 / 表情与动作、坐姿与骑乘截图。
 
 截图默认输出到系统临时目录 `space_characters/`。可通过环境变量 `CHROME_PATH` 指定浏览器路径。
 

@@ -223,7 +223,7 @@ def run_desktop(exec_path, url, shots_dir):
             }) };
         })()""")
         print("  renderer:", info["renderer"])
-        check(info["version"] == "1.1.0" and info["type"] == "space-actors", "library version/type", info["version"])
+        check(info["version"] == "1.2.0" and info["type"] == "space-actors", "library version/type", info["version"])
         check(info["kinds"] == ["humanoid", "quadruped", "spirit", "mech", "qwen"], "4 archetypes + qwen tribute spawned in order", info["kinds"])
         check(len(info["paletteKeys"]) == 5, "5 palettes registered (4 neutral + qwen)", info["paletteKeys"])
         for a in info["actors"]:
@@ -488,6 +488,25 @@ def run_qwen(exec_path, url, shots_dir):
             s.screenshot(os.path.join(shots_dir, "qwen_%s.png" % act))
             stx = s.eval("window.__lab.actors.qwen.getState()")
             check(stx["action"] == act or stx["semantic"] == act, "qwen action %s running" % act, stx.get("action"))
+        # seated / riding poses: drape panels must tuck instead of stabbing through skirt or floor
+        for act, wait in (("sit", 1.5), ("ride", 1.5)):
+            s.eval("(() => { const a = window.__lab.actors.qwen; a.play('%s'); 0; })()" % act)
+            time.sleep(wait)
+            dr = s.eval("""(() => {
+              const lab = window.__lab, T = lab.THREE, a = lab.actors.qwen, rig = a.rig || a.built.rig;
+              function info(o) { if (!o) return null; const b = new T.Box3().setFromObject(o); return { minY: +b.min.y.toFixed(3), maxY: +b.max.y.toFixed(3), minZ: +b.min.z.toFixed(3), maxZ: +b.max.z.toFixed(3) }; }
+              const rootB = new T.Box3().setFromObject(a.root);
+              return { action: a.getState().action, drapeL: info(rig.drapeL), drapeR: info(rig.drapeR), rootMinY: +rootB.min.y.toFixed(3) };
+            })()""")
+            print("  qwen %s drape:" % act, dr)
+            check(dr["action"] == act, "qwen action %s running" % act, dr.get("action"))
+            check(dr["drapeL"] and dr["drapeR"], "qwen %s: drape panels present" % act, dr)
+            if dr["drapeL"] and dr["drapeR"]:
+                check(min(dr["drapeL"]["minY"], dr["drapeR"]["minY"]) > dr["rootMinY"] - 0.02 and min(dr["drapeL"]["minY"], dr["drapeR"]["minY"]) > -0.10,
+                      "qwen %s: drape panels stay above floor" % act, dr)
+            if act == "sit":
+                check(dr["rootMinY"] > -0.075, "qwen sit: gown hem and body stay above the floor", dr)
+            s.screenshot(os.path.join(shots_dir, "qwen_%s.png" % act))
         # talk with bubble
         s.eval("(() => { const a = window.__lab.actors.qwen; a.play('idle'); a.say('老大，这套青花行头可还入眼？', {duration: 6000, talk: true}); 0; })()")
         time.sleep(0.8)

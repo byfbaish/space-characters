@@ -8,7 +8,7 @@ FILES = ["00_head.js", "10_helpers.js", "20_humanoid.js", "30_quadruped.js", "40
 OUT = os.path.join(ROOT, "space-actors.js")
 
 header = """/*!
- * SpaceActors v1.1.0
+ * SpaceActors v1.2.0
  * Reusable procedural 3D character library for Three.js (r158).
  * Archetypes: humanoid / quadruped / spirit / mech / qwen (fan tribute).
  * MIT License. Built by byfbaish.

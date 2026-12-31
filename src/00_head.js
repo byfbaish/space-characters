@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
   var TYPE = 'space-actors';
   var THREE_PIN = '0.158.0';
 
