@@ -320,49 +320,15 @@ python tests/cdp_model_view.py --view three --out ./out/viewer.png   # 本地浏
 
 用腾讯混元 3D（Hunyuan3D 3.6）按 **正 / 侧 / 背三视图** 生成的 Q 版精模作为造型基底，再压缩成网页可用的 **约 10 万三角面 + 1K PBR 贴图** 标准化资产；这条线是当前还原度与成本综合最优的方案，也是后续角色的统一流水线。
 
-- 在线预览（可旋转 / 缩放 / 切视角 / **24 骨骼动画**）：<https://byfbaish.github.io/space-characters/hunyuan.html>
-  - 页面播放 7 段烘焙动画：`Idle` 待机、`Walk` 走路、`Wave` 挥手、`Fan` 展扇、`Bow` 行礼、`Hop` 弹跳、`Spin` 转圈；按钮切换，点击角色触发 `Hop`，双击复位。
-  - 网页端用 Three.js `AnimationMixer` 播放 GLB 内的骨骼动画片段，不再依赖整模刚体变形。
-- Web 资产：
-  - `assets/qwen-chibi-hunyuan/qwen_chibi_rigged.glb`（**当前主资产：绑骨 + 7 段动作**）：**100,000 三角面 / 75,516 顶点 / 1 网格 1 材质 / 24 关节蒙皮 / 7 个动画片段 / 3 × 1K 贴图 / 7.21 MB**
-  - `assets/qwen-chibi-hunyuan/qwen_chibi.glb`（静态无骨骼备份，5.26 MB；来源原始生成 1,994,492 面 / 68.08 MB / 2K 贴图）
+- 在线预览（可旋转 / 缩放 / 切视角 / 无骨骼整模演出）：<https://byfbaish.github.io/space-characters/hunyuan.html>
+  - 页面内程序化演出：入场、呼吸浮动、缓慢摆身待机，以及 **弹跳 / 转圈 / 行礼** 按钮和 **点击角色弹跳**；纯前端整模位移与弹性变形，不改 GLB。
+- Web 资产：`assets/qwen-chibi-hunyuan/qwen_chibi.glb`
+  - 原始生成：1,994,492 三角面 / 68.08 MB / 2K 贴图（BaseColor + MetallicRoughness + Normal）
+  - 网页版：**100,000 三角面 / 75,516 顶点 / 1 节点 1 网格 1 材质 / 3 × 1K 贴图（BaseColor PNG 1.6 MB、MR JPEG、Normal JPEG）/ 5.26 MB**
   - 材质：PBR，`doubleSided: true`，裁切后的无袖大袖摆、流苏、裙摆不会因单面剔除缺面
-- Blender 源文件：`assets/qwen-chibi-hunyuan/qwen_chibi_hunyuan.blend`（10 万面底板）与 `assets/qwen-chibi-hunyuan/qwen_chibi_rigged.blend`（含 `QwenChibiRig` 骨架、顶点组、7 个 Action；Blender 5.2.6 LTS，1K 贴图已打包）
-- 预览图：`assets/qwen-chibi-hunyuan/preview_front.jpg`、`preview_34.jpg`、`preview_side.jpg`、`preview_back.jpg`、`preview_face.jpg`、`preview_web.jpg`（更新为骨骼动画版页面截图）
+- Blender 源文件：`assets/qwen-chibi-hunyuan/qwen_chibi_hunyuan.blend`（Blender 5.2.6 LTS，1K 贴图已打包进 .blend）
+- 预览图：`assets/qwen-chibi-hunyuan/preview_front.jpg`、`preview_34.jpg`、`preview_side.jpg`、`preview_back.jpg`、`preview_face.jpg`、`preview_web.jpg`
 - 源文件（本机，不随仓库）：`C:\Users\伯云飞\Downloads\chibiv1-hunyuan.glb`；三视图原图 `turnaround-v2.png` 及切分图 `turnaround-v2-{front,side,back}.png`
-
-### 骨骼绑定与动画（2027-01 新增）
-
-- **骨架**：24 关节，链为 `Root → Hips → Spine → Chest → Neck → Head`；`UpperArm/Forearm/Hand × L/R`；`Leg × L/R`；四象限裙摆 `SkirtFront/Back × L/R`；后发 `HairBack.01/.02`；侧发 `HairSide.L/R`；麻花辫 `Braid.01/.02`。不使用独立扇骨：扇面刚性绑定 `Hand.R`。
-- **蒙皮**：单主网格（75,516 顶点 / 100,000 三角面），按“BaseColor 颜色识别（浅蓝紫头发）+ 空间规则”写入权重；主分量做 2 轮邻接平滑，每顶点最多 4 权重；焊接后 <500 顶点的小部件（流苏、珠饰、帽饰）整体刚性覆写，避免待机/摆手时脱离。定义见 `tools/hunyuan/rig/weights_v3.py`，权重结果见 `weights.json`，骨架定义见 `rig_spec.json`。
-- **动画片段**（24 fps，Blender Action → glTF animations）：
-
-| 片段 | 时长 | 播放 | 内容 |
-| --- | --- | --- | --- |
-| `Idle` | 4.00 s | 循环 | 呼吸、缓慢摆身、头发/裙摆轻摆 |
-| `Walk` | 1.33 s | 循环 | 小步幅交替腿摆、骨盆与裙摆律动、发辫滞后摇摆 |
-| `Wave` | 2.33 s | 单次 | 左手抬到肩侧挥动，袖子随动 |
-| `Fan` | 2.67 s | 单次 | 右手抬扇轻摇，头微侧 |
-| `Bow` | 2.33 s | 单次 | 躯干前倾行礼，头发反向跟随 |
-| `Hop` | 1.25 s | 单次 | 下蹲 → 起跳 → 落地缓冲，双臂上扬 |
-| `Spin` | 1.50 s | 单次 | 起跳轻转一圈（Root 360°），裙摆与头发外展 |
-
-- **已知边界**：暂无面部形态键 / 口型 / 表情动画，无布料与飘带物理（头发、裙摆、流苏均由骨骼驱动）；走路和挥手为避免穿裙与袖子拉伸，幅度做得较克制。
-
-### 复现命令（绑骨 + 动作 + 导出）
-
-```bash
-# 1) 底板 blend + rig_spec.json + weights.json -> 带骨架/顶点组的 qwen_chibi_rigged.blend
-blender.exe -b --python tools/hunyuan/rig/rig_build.py
-# 2) 在 rigged blend 中生成 7 个 Action
-blender.exe -b --python tools/hunyuan/rig/build_actions.py
-# 3) 导出带 skin + animations 的 GLB（ACTIONS 模式）
-blender.exe -b --python tools/hunyuan/rig/export_rig_glb.py
-# 4) 页面回归
-python tests/cdp_model_view.py --page hunyuan.html --view three --out ./out/hunyuan_view.png
-```
-
-- 重新生成权重（可选）：把底板导出的 `mesh_tris.json` 与 `seg_colors.json` 放到 `tools/hunyuan/rig/` 后运行 `python tools/hunyuan/rig/weights_v3.py`，会重写同目录的 `weights.json` 与 `rig_spec.json`。
 
 ### 规格标准（后续角色沿用）
 
@@ -371,10 +337,9 @@ python tests/cdp_model_view.py --page hunyuan.html --view three --out ./out/huny
 | 造型来源 | Hunyuan3D 多视图生成（front 第一张，建议正/侧/背 3 张） |
 | 三角面数 | 约 100,000（Blender Decimate COLLAPSE） |
 | 贴图 | 1024 × 1024 × 3（BaseColor PNG、MetallicRoughness JPEG、Normal JPEG） |
-| 单文件体积 | 静态约 5–6 MB；带 24 骨 + 7 段动画约 7 MB（网页加载友好） |
+| 单文件体积 | 约 5–6 MB（网页加载友好） |
 | 材质 | PBR + 强制双面；导入网页端 `material.side = THREE.DoubleSide` |
-| 绑定标准 | 24 关节轻量骨架 + 空间/颜色规则蒙皮；小焊接部件刚性覆写；动作导出为 glTF ACTIONS，网页端 `AnimationMixer` 播放 |
-| 当前能力边界 | 24 骨骼蒙皮 + 7 段肢体动画（待机/走路/挥手/展扇/行礼/弹跳/转圈）；无面部形态键与布料/飘带物理 |
+| 当前能力边界 | 静态网格，暂无骨骼 / 蒙皮 / 肢体动画；`hunyuan.html` 用无骨骼整模演出（呼吸浮动、摆身、弹跳、转圈、行礼、点击弹跳）呈现，不能单独挥手、走路或让裙摆头发独立摆动 |
 
 ### 复现命令（批量通用）
 
@@ -408,10 +373,9 @@ space-characters/
 ├── blender.html          千问大小姐·Q版 Blender 精模 GLB 在线预览（旧路线）
 ├── hunyuan.html          千问大小姐·Q版 Hunyuan3D 精模在线预览（推荐）
 ├── assets/qwen-chibi/    Blender 源文件、GLB、预览图
-├── assets/qwen-chibi-hunyuan/  Hunyuan3D 源文件、静态/绑骨 GLB、预览图
+├── assets/qwen-chibi-hunyuan/  Hunyuan3D 源文件、10万面/1K GLB、预览图
 ├── tools/blender/        Blender bpy 建模与 GLB 导出脚本
 ├── tools/hunyuan/        Hunyuan3D GLB → 10万面 / 1K 网页资产流水线
-├── tools/hunyuan/rig/    24 骨骼规格、蒙皮权重生成、Action 动画与 GLB 导出
 ├── space-actors.js       构建产物：单文件角色库（IIFE → window.SpaceActors）
 ├── vendor/three.min.js   Three.js r158 UMD（演示页用）
 ├── src/                  分段源码 + build.py

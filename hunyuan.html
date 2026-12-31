@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>千问大小姐 · Q版 Hunyuan3D 精模 · 骨骼动画 — Space Characters</title>
-<meta name="description" content="千问大小姐 Q 版 Hunyuan3D 精模资产网页预览：10 万三角面 / 1K 贴图 / 24 骨骼蒙皮，含待机、走路、挥手、展扇、行礼、弹跳、转圈七段动画，Three.js AnimationMixer 播放。">
+<title>千问大小姐 · Q版 Hunyuan3D 精模 · 无骨骼演出 — Space Characters</title>
+<meta name="description" content="千问大小姐 Q 版 Hunyuan3D 精模资产网页预览：10 万三角面 / 1K 贴图，无骨骼整模程序化演出（呼吸、摆身、弹跳、转圈、行礼）。">
 <style>
   :root{
     --bg:#070912; --ink:#f2f0fb; --muted:rgba(236,232,255,.62); --faint:rgba(236,232,255,.36);
@@ -46,7 +46,7 @@
   .chips{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px}
   .chip{padding:5px 9px;border:1px solid rgba(150,168,255,.22);border-radius:999px;background:rgba(150,168,255,.07);font-size:10.5px;color:rgba(232,232,255,.78);letter-spacing:.03em}
   .dock{position:absolute;z-index:12;left:50%;bottom:26px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;width:max-content;max-width:calc(100vw - 24px);padding:6px;border:1px solid var(--line);border-radius:24px;background:rgba(11,14,28,.74);backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(0,0,0,.42)}
-  .dock button{padding:8px 13px;border-radius:999px;font-size:12px;letter-spacing:.04em;color:rgba(240,238,255,.7);transition:background .18s,color .18s,box-shadow .18s;white-space:nowrap}
+  .dock button{padding:8px 15px;border-radius:999px;font-size:12px;letter-spacing:.04em;color:rgba(240,238,255,.7);transition:background .18s,color .18s,box-shadow .18s}
   .dock button:hover{background:rgba(255,255,255,.06);color:#fff}
   .dock button.is-active{background:rgba(150,168,255,.2);color:#eef0ff;box-shadow:inset 0 0 0 1px rgba(150,168,255,.35)}
   .dock button.is-playing{background:rgba(228,188,112,.22);color:#fff8e8;box-shadow:inset 0 0 0 1px rgba(228,188,112,.5)}
@@ -71,10 +71,10 @@
     h1{font-size:26px;margin:7px 0 0}
     .lede,.stats,.note,.chips{display:none}
     .back{right:12px;top:16px;padding:6px 9px;font-size:10.5px}
-    .dock{bottom:12px;border-radius:20px;gap:4px;padding:5px;max-width:calc(100vw - 16px)}
-    .dock button{padding:7px 9px;font-size:11px}
+    .dock{bottom:16px;border-radius:22px}
+    .dock button{padding:8px 10px;font-size:11.5px}
     .dock .sep{display:none}
-    .hint{bottom:126px;font-size:9.5px;letter-spacing:.03em}
+    .hint{bottom:112px;font-size:9.5px;letter-spacing:.03em}
   }
 </style>
 </head>
@@ -91,33 +91,32 @@
       </span>
       <div>
         <div class="brand-name">SPACE CHARACTERS</div>
-        <div class="brand-sub">Hunyuan3D 精模资产 · 24 骨骼 · 7 段动画</div>
+        <div class="brand-sub">Hunyuan3D 精模资产 · 无骨骼整模演出</div>
       </div>
     </div>
-    <p class="eyebrow">Q-VER · HUNYUAN3D 3.6 · 24 BONES · 7 CLIPS</p>
+    <p class="eyebrow">Q-VER · HUNYUAN3D 3.6 · PROCEDURAL MOTION</p>
     <h1>千问大小姐 <em>· Q版</em></h1>
-    <p class="lede">由混元 3D 3.6 以正 / 侧 / 背三视图生成，经 Blender 减面到 10 万面、贴图压到 1K，并在同一条 Blender 流水线里建立 24 根骨骼、按颜色 + 空间规则完成蒙皮。网页端用 Three.js AnimationMixer 播放七段烘焙好的动作：待机、走路、挥手、展扇、行礼、弹跳、转圈。</p>
+    <p class="lede">由混元 3D 3.6 以正 / 侧 / 背三视图生成，再经 Blender 减面到 10 万面、贴图压到 1K 的网页可用版本。斜戴花饰贝雷帽、蓝紫卷发与侧辫、粗麻花辫、折扇、藏蓝大袖外袍（金色回纹）、蓝白裙摆与流苏挂坠。当前为无骨骼单网格：网页端用整模程序化演出（呼吸浮动、摆身、弹跳、转圈、行礼）让它先“活”起来。</p>
     <div class="stats">
       <div class="stat"><b id="stTri">100,000</b><span>三角面 / TRIANGLES</span></div>
-      <div class="stat"><b id="stBone">24</b><span>骨骼 / JOINTS</span></div>
-      <div class="stat"><b>7.02 MB</b><span>GLB 网页体积</span></div>
+      <div class="stat"><b id="stObj">1</b><span>MESH 网格</span></div>
+      <div class="stat"><b>5.26 MB</b><span>GLB 网页体积</span></div>
       <div class="stat"><b>3 × 1K</b><span>PBR 贴图 / TEXTURES</span></div>
     </div>
     <div class="chips">
       <span class="chip">三视图生成</span>
       <span class="chip">200 万面 → 10 万面</span>
       <span class="chip">1K BaseColor · MR · Normal</span>
-      <span class="chip">24 根骨骼蒙皮</span>
-      <span class="chip">7 段骨骼动画</span>
+      <span class="chip">无骨骼演出</span>
       <span class="chip">折扇 · 花饰贝雷帽</span>
       <span class="chip">流苏 · 大袖回纹</span>
     </div>
-    <p class="note">Hunyuan3D v1 基底：原始 1,994,492 面 / 68.08 MB / 2K 贴图，经 tools/hunyuan 流水线减面到 100,000 面、贴图 1K；绑骨版由 24 根骨骼驱动，Q版裙装与小短腿的动作幅度做得较克制，暂未包含面部形态键与飘带物理。</p>
+    <p class="note">Hunyuan3D v1 基底：原始 1,994,492 面 / 68.08 MB / 2K 贴图，经 tools/hunyuan 流水线减面并压缩到 100,000 面 / 5.26 MB / 1K 贴图。当前是单网格静态资产，无骨骼与蒙皮；本页仅做整模刚体位移与弹性变形演出，不含挥手、走路等肢体动作。</p>
   </aside>
 
   <a class="back" href="index.html">← 返回 Space Actors</a>
   <div class="hint">拖动旋转 · 滚轮 / 双指缩放 · 点击角色弹跳 · 双击复位</div>
-  <div class="dock" role="toolbar" aria-label="视图与动画控制">
+  <div class="dock" role="toolbar" aria-label="视图与演出控制">
     <button data-view="front">正面</button>
     <button data-view="three" class="is-active">3/4</button>
     <button data-view="side">侧面</button>
@@ -125,20 +124,17 @@
     <span class="sep"></span>
     <button id="btnRotate" class="is-active">自动旋转</button>
     <span class="sep"></span>
-    <button id="btnIdle" class="is-active" title="播放待机呼吸与摆身循环">待机</button>
-    <button id="btnWalk" data-loop="walk" title="走路循环">走路</button>
-    <button data-act="wave">挥手</button>
-    <button data-act="fan">展扇</button>
-    <button data-act="bow">行礼</button>
+    <button id="btnIdle" class="is-active" title="呼吸与摆身待机">待机</button>
     <button data-act="hop">弹跳</button>
     <button data-act="spin">转圈</button>
+    <button data-act="bow">行礼</button>
   </div>
 
   <div id="loader">
     <div class="load-box">
       <div class="load-ring"></div>
       <div class="load-title">正在唤醒千问大小姐</div>
-      <div class="load-sub" id="loadSub">LOADING qwen_chibi_rigged.glb</div>
+      <div class="load-sub" id="loadSub">LOADING qwen_chibi.glb</div>
     </div>
   </div>
 </div>
@@ -249,8 +245,6 @@ const state = {
   yaw: 0, pitch: 0.06, dist: 3.55, targetYaw: 0, targetPitch: 0.06, targetDist: 3.55,
   autoRotate: true, dragging: false, lastX: 0, lastY: 0, pinch: 0, model: null, actor: null,
   idleMotion: true, pulseT: 1, pulseDur: 0.85,
-  mixer: null, actions: {}, clipNames: [], current: null, baseClip: 'Idle',
-  oneShot: null, oneShotName: null,
   downX: 0, downY: 0, downT: 0, moved: false
 };
 const VIEWS = {
@@ -285,65 +279,25 @@ function applyCamera(){
   camera.lookAt(TARGET);
 }
 
-// ---------- animation clips (24-joint rig, clips baked in Blender)
+// ---------- motion helpers (no-skeleton whole-model performance)
 const easeOutCubic = u => 1 - Math.pow(1 - u, 3);
 const easeOutBack = u => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); };
-const LOOP_CLIPS = new Set(['Idle', 'Walk']);
-let entrance = { t: 0, dur: 1.25 };        // plays once after the GLB loads
+const easeInOutCubic = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
 
-function actionClass(name){
+let action = null;                         // { name, t, dur }
+let entrance = { t: 0, dur: 1.25 };        // plays once after the GLB loads
+const ACTION_DUR = { hop: 0.78, spin: 0.95, bow: 1.15 };
+
+function highlightAction(name){
   document.querySelectorAll('.dock [data-act]').forEach(b => b.classList.toggle('is-playing', b.dataset.act === name));
 }
-function updatePlayUI(){
-  const walkOn = state.baseClip === 'Walk' && !!state.current;
-  const idleOn = state.baseClip === 'Idle' && !!state.current && state.idleMotion;
-  document.getElementById('btnWalk').classList.toggle('is-active', walkOn);
-  document.getElementById('btnIdle').classList.toggle('is-active', state.idleMotion && (idleOn || !walkOn));
-}
-function stopLoops(fade = 0.2){
-  Object.values(state.actions).forEach(a => { if (a.isRunning()) a.fadeOut(fade); });
-  state.current = null; state.oneShot = null; state.oneShotName = null;
-  actionClass(null); updatePlayUI();
-}
-function playLoop(name, fade = 0.22){
-  if (name === 'Idle' && !state.idleMotion){ stopLoops(fade); return; }
-  const next = state.actions[name]; if (!next) return;
-  Object.entries(state.actions).forEach(([n, a]) => { if (n !== name && a.isRunning()) a.fadeOut(fade); });
-  next.reset(); next.enabled = true;
-  next.setLoop(THREE.LoopRepeat, Infinity);
-  next.clampWhenFinished = false;
-  next.setEffectiveTimeScale(1); next.setEffectiveWeight(1);
-  next.fadeIn(fade).play();
-  state.current = next; state.baseClip = name;
-  state.oneShot = null; state.oneShotName = null;
-  actionClass(null); updatePlayUI();
-}
-function resumeBase(fade = 0.24){
-  if (state.baseClip === 'Walk') playLoop('Walk', fade);
-  else if (state.idleMotion) playLoop('Idle', fade);
-  else stopLoops(fade);
-}
-function playClip(name){
-  if (!state.mixer) return;
-  const key = Object.keys(state.actions).find(n => n.toLowerCase() === String(name).toLowerCase());
-  if (!key) return;
+function playAction(name){
+  if (!state.actor || !ACTION_DUR[name]) return;
+  action = { name, t: 0, dur: ACTION_DUR[name] };
   state.pulseT = 0;
-  if (key === 'Idle'){
-    state.idleMotion = true; state.baseClip = 'Idle'; playLoop('Idle', 0.22); return;
-  }
-  if (key === 'Walk'){ playLoop('Walk', 0.22); return; }
-  const next = state.actions[key];
-  if (!next) return;
-  Object.values(state.actions).forEach(a => { if (a.isRunning()) a.fadeOut(0.18); });
-  next.reset(); next.enabled = true;
-  next.setLoop(THREE.LoopOnce, 1);
-  next.clampWhenFinished = true;
-  next.setEffectiveTimeScale(1); next.setEffectiveWeight(1);
-  next.fadeIn(0.15).play();
-  state.oneShot = next; state.oneShotName = key; state.current = null;
-  actionClass(key.toLowerCase()); updatePlayUI();
+  highlightAction(name);
 }
-window.__QWEN_PLAY__ = playClip;
+window.__QWEN_PLAY__ = playAction;
 
 // click-to-hop: only when the pointer actually hits the model
 const raycaster = new THREE.Raycaster();
@@ -375,7 +329,7 @@ function endDrag(e){
   const wasDragging = state.dragging;
   state.dragging = false; canvas.classList.remove('is-dragging');
   if (wasDragging && e.type === 'pointerup' && !state.moved && performance.now() - state.downT < 450 && pickModel(e.clientX, e.clientY)){
-    playClip('Hop');
+    playAction('hop');
   }
 }
 canvas.addEventListener('pointerup', endDrag);
@@ -384,7 +338,7 @@ canvas.addEventListener('wheel', e => {
   e.preventDefault();
   state.targetDist = Math.max(1.35, Math.min(6.2, state.targetDist * (1 + Math.sign(e.deltaY) * 0.09)));
 }, { passive: false });
-canvas.addEventListener('dblclick', () => { state.baseClip = 'Idle'; resumeBase(0.2); setView('front'); });
+canvas.addEventListener('dblclick', () => { action = null; highlightAction(null); setView('front'); });
 // touch pinch
 canvas.addEventListener('touchstart', e => {
   if (e.touches.length === 2){
@@ -413,92 +367,55 @@ btnRotate.addEventListener('click', () => {
 const btnIdle = document.getElementById('btnIdle');
 btnIdle.addEventListener('click', () => {
   state.idleMotion = !state.idleMotion;
-  if (state.idleMotion){ state.baseClip = 'Idle'; if (!state.oneShot) playLoop('Idle', 0.22); }
-  else if (state.baseClip === 'Idle' && !state.oneShot){ stopLoops(0.2); }
-  updatePlayUI();
-});
-const btnWalk = document.getElementById('btnWalk');
-btnWalk.addEventListener('click', () => {
-  if (state.baseClip === 'Walk' && state.current && !state.oneShot){
-    if (state.idleMotion) playLoop('Idle', 0.22); else stopLoops(0.2);
-  } else playLoop('Walk', 0.22);
+  btnIdle.classList.toggle('is-active', state.idleMotion);
 });
 document.querySelectorAll('.dock [data-act]').forEach(b => {
-  b.addEventListener('click', () => playClip(b.dataset.act));
+  b.addEventListener('click', () => playAction(b.dataset.act));
 });
 
-// ---------- load rigged GLB
+// ---------- load GLB
 let modelRoot = null;
-new GLTFLoader().load('assets/qwen-chibi-hunyuan/qwen_chibi_rigged.glb', gltf => {
+new GLTFLoader().load('assets/qwen-chibi-hunyuan/qwen_chibi.glb', gltf => {
   modelRoot = gltf.scene;
-  // SkinnedMesh bounds at load can be skewed before the skeleton is evaluated; use raw rest geometry bounds instead.
-  modelRoot.updateMatrixWorld(true);
-  const box = new THREE.Box3();
-  modelRoot.traverse(o => {
-    if (o.isMesh && o.geometry){
-      o.geometry.computeBoundingBox();
-      const b = o.geometry.boundingBox.clone();
-      b.applyMatrix4(o.matrixWorld);
-      box.union(b);
-    }
-  });
+  const box = new THREE.Box3().setFromObject(modelRoot);
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
   // center horizontally, sit feet on y=0, normalize height to 1.48 units
   const s = 1.48 / size.y;
   modelRoot.scale.setScalar(s);
   modelRoot.position.set(-center.x * s, -box.min.y * s, -center.z * s);
-  window.__QWEN_NORM__ = { size: size.toArray(), center: center.toArray(), min: box.min.toArray(), max: box.max.toArray(), s };
-  let bones = 0;
   modelRoot.traverse(o => {
     if (o.isMesh){
-      o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+      o.castShadow = true; o.receiveShadow = true;
       if (o.material){ o.material.side = THREE.DoubleSide; }
     }
-    if (o.isSkinnedMesh && o.skeleton) bones = Math.max(bones, o.skeleton.bones.length);
   });
-  // actor group carries the intro pop-in; modelRoot keeps the static normalization
+  // actor group carries the procedural whole-body motion; modelRoot keeps the static normalization
   const actor = new THREE.Group();
   actor.add(modelRoot);
   scene.add(actor);
   state.model = modelRoot;
   state.actor = actor;
 
-  // skeletal clips
-  state.mixer = new THREE.AnimationMixer(modelRoot);
-  gltf.animations.forEach(clip => {
-    state.actions[clip.name] = state.mixer.clipAction(clip);
-    state.clipNames.push(clip.name);
-  });
-  state.mixer.addEventListener('finished', e => {
-    if (state.oneShot && e.action === state.oneShot){
-      const done = e.action;
-      state.oneShot = null; state.oneShotName = null;
-      done.fadeOut(0.24);
-      resumeBase(0.24);
-    }
-  });
-  state.baseClip = 'Idle';
-  if (state.actions.Idle) playLoop('Idle', 0);
-
   // live stats
-  let tris = 0, meshes = 0;
+  let tris = 0, meshes = 0, mats = new Set();
   modelRoot.traverse(o => {
     if (o.isMesh){
       meshes++;
       const g = o.geometry;
       tris += (g.index ? g.index.count : g.attributes.position.count) / 3;
+      if (o.material) mats.add(o.material.uuid);
     }
   });
-  const stTri = document.getElementById('stTri'), stBone = document.getElementById('stBone');
+  const stTri = document.getElementById('stTri'), stObj = document.getElementById('stObj');
   if (stTri) stTri.textContent = Math.round(tris).toLocaleString('en-US');
-  if (stBone && bones) stBone.textContent = bones;
+  if (stObj) stObj.textContent = meshes;
   entrance = { t: 0, dur: 1.25 };
   state.pulseT = 0;
   loaderEl.classList.add('done');
   window.__QWEN_READY__ = true;
 }, xhr => {
-  if (xhr.total) loadSub.textContent = 'LOADING qwen_chibi_rigged.glb · ' + Math.round(xhr.loaded / xhr.total * 100) + '%';
+  if (xhr.total) loadSub.textContent = 'LOADING qwen_chibi.glb · ' + Math.round(xhr.loaded / xhr.total * 100) + '%';
 }, err => {
   console.error(err);
   loadSub.textContent = '模型加载失败，请刷新重试';
@@ -506,21 +423,15 @@ new GLTFLoader().load('assets/qwen-chibi-hunyuan/qwen_chibi_rigged.glb', gltf =>
 });
 
 // debug hook for smoke tests
-window.__QWEN_MOTION__ = () => {
-  const cur = state.oneShot || state.current;
-  return {
-    ready: !!window.__QWEN_READY__,
-    action: state.oneShotName ? state.oneShotName.toLowerCase() : (state.current ? state.baseClip.toLowerCase() : 'rest'),
-    base: state.baseClip,
-    clip: cur ? cur.getClip().name : null,
-    time: cur ? +cur.time.toFixed(3) : 0,
-    duration: cur ? +cur.getClip().duration.toFixed(3) : 0,
-    idle: state.idleMotion,
-    clips: state.clipNames,
-    y: state.actor ? +state.actor.position.y.toFixed(3) : 0,
-    sy: state.actor ? +state.actor.scale.y.toFixed(3) : 1,
-  };
-};
+window.__QWEN_MOTION__ = () => ({
+  ready: !!window.__QWEN_READY__,
+  action: action ? action.name : 'idle',
+  idle: state.idleMotion,
+  y: state.actor ? +state.actor.position.y.toFixed(3) : 0,
+  rx: state.actor ? +state.actor.rotation.x.toFixed(3) : 0,
+  ry: state.actor ? +state.actor.rotation.y.toFixed(3) : 0,
+  sy: state.actor ? +state.actor.scale.y.toFixed(3) : 1,
+});
 
 // ---------- loop
 const clock = new THREE.Clock();
@@ -537,6 +448,15 @@ function tick(){
   const now = performance.now() / 1000;
   let y = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1;
 
+  if (state.idleMotion){
+    const breath = Math.sin(now * 1.9);
+    y += Math.sin(now * 1.45) * 0.012;     // gentle float
+    sy *= 1 + 0.007 * breath;              // breathing stretch
+    sx *= 1 - 0.0025 * breath; sz *= 1 - 0.0025 * breath;
+    ry += Math.sin(now * 0.52) * 0.06;     // slow left-right turn
+    rz += Math.sin(now * 0.74) * 0.012;    // tiny side sway
+  }
+
   if (entrance && entrance.t < entrance.dur){
     entrance.t = Math.min(entrance.dur, entrance.t + dt);
     const u = entrance.t / entrance.dur;
@@ -547,12 +467,39 @@ function tick(){
     sx *= sc; sy *= sc; sz *= sc;
   }
 
+  if (action){
+    action.t += dt;
+    const u = Math.min(1, action.t / action.dur);
+    if (action.name === 'hop'){
+      const air = Math.pow(Math.sin(Math.PI * u), 0.9);
+      y += 0.17 * air;
+      const st = 0.045 * air;
+      sy *= 1 + st; sx *= 1 - st * 0.5; sz *= 1 - st * 0.5;
+      if (u > 0.78){
+        const sq = Math.sin((u - 0.78) / 0.22 * Math.PI) * 0.055;
+        sy -= sq; sx += sq * 0.6; sz += sq * 0.6;
+      }
+    } else if (action.name === 'spin'){
+      ry += Math.PI * 2 * easeInOutCubic(u);
+      y += Math.sin(Math.PI * u) * 0.045;
+      const sc = 1 + Math.sin(Math.PI * u) * 0.025;
+      sx *= sc; sy *= sc; sz *= sc;
+    } else if (action.name === 'bow'){
+      const s = Math.sin(Math.PI * u);
+      rx += 0.19 * s;                      // lean forward around the feet
+      y -= 0.02 * s;
+    }
+    if (u >= 1){
+      action = null;
+      highlightAction(null);
+    }
+  }
+
   if (state.actor){
     state.actor.position.y = y;
     state.actor.rotation.set(rx, ry, rz);
     state.actor.scale.set(sx, sy, sz);
   }
-  if (state.mixer) state.mixer.update(dt);
 
   // ring pulse on actions / entrance
   if (state.pulseT < state.pulseDur){
