@@ -2,7 +2,8 @@
     humanoid: buildHumanoid,
     quadruped: buildQuadruped,
     spirit: buildSpirit,
-    mech: buildMech
+    mech: buildMech,
+    qwen: buildQwen
   };
 
   function ensureBubbleStyles() {

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Space Actors · 可复用角色库</title>
-<meta name="description" content="Space Actors — 四种可复用程序化 3D 角色原型：人形、四足动物、悬浮灵体、机械体。统一接口，中性模板，一套代码安插进任何 Space。">
+<title>Space Actors · 可复用角色库 · 含千问大小姐 3D 还原</title>
+<meta name="description" content="Space Actors — 四种可复用程序化 3D 角色原型：人形、四足动物、悬浮灵体、机械体，外加限定还原角色「千问大小姐」。统一接口，一套代码安插进任何 Space。">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
   :root {
@@ -154,12 +154,12 @@
     .lede { display: none; }
     .roster { margin-top: 11px; flex-direction: row; gap: 5px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
     .roster::-webkit-scrollbar { display: none; }
-    .char-btn { flex: 1 0 76px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 7px 9px 8px; border-radius: 11px; }
+    .char-btn { flex: 1 0 64px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 7px 7px 8px; border-radius: 11px; }
     .char-btn.is-active::before { left: 9px; right: 9px; top: auto; bottom: -1px; width: auto; height: 2px; }
     .char-idx { display: none; }
-    .char-name { font-size: 13.5px; }
+    .char-name { font-size: 12.5px; white-space: nowrap; }
     .char-name small { display: none; }
-    .char-role { font-size: 9px; }
+    .char-role { font-size: 8.5px; white-space: nowrap; }
     .active-info { margin-top: 9px; padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .active-head, .active-desc { display: none; }
     .palette-row { margin: 0; width: 100%; justify-content: flex-start; gap: 8px; }
@@ -193,14 +193,14 @@
       </div>
       <div>
         <div class="brand-name">SPACE ACTORS</div>
-        <div class="brand-sub">可复用角色库 · v1.0.0</div>
+        <div class="brand-sub">可复用角色库 · v1.1.0</div>
       </div>
     </header>
 
     <section class="hero">
-      <p class="eyebrow">NEUTRAL TEMPLATES / 4 ARCHETYPES</p>
+      <p class="eyebrow">4 NEUTRAL TEMPLATES + 1 TRIBUTE</p>
       <h1>会走进任何 <em>Space</em> 的角色。</h1>
-      <p class="lede">一套统一接口，四种中性原型，全部由代码程序化构建。换皮、换动作、接入场景，不重写角色。</p>
+      <p class="lede">一套统一接口，四种中性原型，外加一位限定还原的「千问大小姐」。全部由代码程序化构建，换皮、换动作、接入场景，不重写角色。</p>
     </section>
 
     <nav class="roster" id="roster" aria-label="角色原型"></nav>
@@ -389,12 +389,13 @@
 
   // ---------- character library ----------
   var layout = {
-    humanoid: { x: -2.52, z: 0.04, ry: 0.18, palette: 'mist', focusY: 0.95, markerY: 2.05, ringScale: 1.0 },
-    quadruped: { x: -0.86, z: 0.24, ry: 0.2, palette: 'ember', focusY: 0.72, markerY: 1.62, ringScale: 1.15 },
-    spirit: { x: 0.92, z: 0.02, ry: -0.14, palette: 'aurora', focusY: 1.02, markerY: 2.1, ringScale: 1.05 },
-    mech: { x: 2.58, z: 0.06, ry: -0.18, palette: 'graphite', focusY: 0.92, markerY: 2.0, ringScale: 1.0 }
+    humanoid: { x: -2.78, z: 0.04, ry: 0.16, palette: 'mist', focusY: 0.95, markerY: 2.05, ringScale: 1.0 },
+    quadruped: { x: -1.40, z: 0.24, ry: 0.18, palette: 'ember', focusY: 0.72, markerY: 1.62, ringScale: 1.12 },
+    spirit: { x: 1.40, z: 0.02, ry: -0.14, palette: 'aurora', focusY: 1.02, markerY: 2.1, ringScale: 1.05 },
+    mech: { x: 2.78, z: 0.06, ry: -0.16, palette: 'graphite', focusY: 0.92, markerY: 2.0, ringScale: 1.0 },
+    qwen: { x: 0.0, z: 0.14, ry: 0.06, palette: 'qwen', focusY: 0.95, markerY: 2.02, ringScale: 1.22 }
   };
-  var order = ['humanoid', 'quadruped', 'spirit', 'mech'];
+  var order = ['humanoid', 'quadruped', 'spirit', 'mech', 'qwen'];
   var library = SA.createLibrary({ THREE: THREE, scene: scene, camera: camera, renderer: renderer, bubbleRoot: document.getElementById('bubbles') });
   var actors = {};
   var rings = {};
@@ -462,9 +463,10 @@
     humanoid: ['你好，这个空间今天很安静。', '记录：光线适合写进日记。', '我可以站进任何 Space。', '这里的风有一点暖。'],
     quadruped: ['（尾巴轻轻扫过地面）', '嗅到一点新鲜的风。', '（歪头看向你）', '背鞍已经系好了。'],
     spirit: ['这里的灯光很温柔。', '（金环转了一圈）', '我听见远处的回声。', '光会替我记住这一刻。'],
-    mech: ['系统在线，随时可以出发。', '扫描完成：空间状态良好。', 'LED 面板闪了一下。', '能量核心运行正常。']
+    mech: ['系统在线，随时可以出发。', '扫描完成：空间状态良好。', 'LED 面板闪了一下。', '能量核心运行正常。'],
+    qwen: ['本小姐今日也在营业中，有什么要帮忙的？', '扇子一开，难题退散。', '锦囊里正好有一张奶茶券，要吗？', '叫我大小姐就好。']
   };
-  var reactionCursor = { humanoid: 0, quadruped: 0, spirit: 0, mech: 0 };
+  var reactionCursor = { humanoid: 0, quadruped: 0, spirit: 0, mech: 0, qwen: 0 };
 
   function hexCss(num) { var s = num.toString(16); while (s.length < 6) s = '0' + s; return '#' + s; }
 
@@ -551,7 +553,7 @@
     var L = layout[active.kind];
     return {
       tx: active.root.position.x, ty: L.focusY, tz: active.root.position.z,
-      radius: mobile ? (aspect < 0.62 ? 6.4 : 5.6) : 4.85, phi: 0.07
+      radius: active.kind === 'qwen' ? (mobile ? (aspect < 0.62 ? 6.4 : 5.55) : 4.25) : (mobile ? (aspect < 0.62 ? 6.4 : 5.6) : 4.85), phi: 0.07
     };
   }
 
@@ -564,8 +566,8 @@
       camSm.radius = f.radius; camSm.phi = f.phi; camSm.theta = 0;
     } else {
       var aspect = window.innerWidth / Math.max(1, window.innerHeight);
-      camSm.target.set(-0.72, 1.02, 0);
-      camSm.radius = aspect < 1.45 ? 9.8 : 8.9; camSm.phi = 0.12; camSm.theta = 0;
+      camSm.target.set(-0.55, 1.02, 0);
+      camSm.radius = aspect < 1.45 ? 10.0 : 9.2; camSm.phi = 0.12; camSm.theta = 0;
     }
   }
 
@@ -602,7 +604,7 @@
 
   // ---------- camera / pointer rig ----------
   var view = { theta: 0, phi: 0, zoom: 1 };
-  var camSm = { theta: 0, phi: 0.12, radius: 8.9, target: new THREE.Vector3(-0.72, 1.02, 0) };
+  var camSm = { theta: 0, phi: 0.12, radius: 9.2, target: new THREE.Vector3(-0.55, 1.02, 0) };
   var pointers = new Map();
   var dragState = null;
   var pinchState = null;
@@ -699,7 +701,16 @@
   var lastStateText = '';
   var readyFired = false;
 
+  var debugCam = null;
   function updateCamera(dt) {
+    if (debugCam) {
+      camSm.target.set(debugCam.tx, debugCam.ty, debugCam.tz);
+      camSm.radius = debugCam.radius; camSm.theta = debugCam.theta; camSm.phi = debugCam.phi;
+      var dhd = camSm.radius * Math.cos(camSm.phi);
+      camera.position.set(camSm.target.x + Math.sin(camSm.theta) * dhd, camSm.target.y + Math.sin(camSm.phi) * camSm.radius, camSm.target.z + Math.cos(camSm.theta) * dhd);
+      camera.lookAt(camSm.target);
+      return;
+    }
     var mobile = isMobile();
     var aspect = window.innerWidth / Math.max(1, window.innerHeight);
     var focus = mobile ? true : focusMode;
@@ -709,8 +720,8 @@
       tx = spec.tx; ty = spec.ty; tz = spec.tz;
       baseR = spec.radius; basePhi = spec.phi;
     } else {
-      tx = -0.72; ty = 1.02; tz = 0;
-      baseR = aspect < 1.45 ? 9.8 : 8.9;
+      tx = -0.55; ty = 1.02; tz = 0;
+      baseR = aspect < 1.45 ? 10.0 : 9.2;
       basePhi = 0.12;
     }
     var theta = view.theta;
@@ -789,9 +800,21 @@
   }
   window.addEventListener('resize', onResize);
 
-  // init UI
-  rebuildExtras('humanoid');
-  selectActor(actors.humanoid, false);
+  // init UI — optional deep links: ?actor=qwen or ?focus=qwen
+  var query = {};
+  try {
+    var sp = new URLSearchParams(location.search);
+    sp.forEach(function (v, k) { query[k] = v; });
+  } catch (e) {}
+  var initKind = query.actor || query.focus;
+  if (initKind && actors[initKind]) active = actors[initKind];
+  if (query.focus && actors[query.focus]) {
+    focusMode = true;
+    focusBtn.textContent = '合览';
+    focusBtn.classList.add('is-on');
+  }
+  rebuildExtras(active.kind);
+  selectActor(active, false);
   applyIsolation();
   refreshInfoUI();
   updateStateText();
@@ -806,7 +829,8 @@
     snap: snapViewToMode,
     getActive: function () { return active; },
     setFocus: function (v) { focusMode = !!v; focusBtn.textContent = focusMode ? '合览' : '聚焦'; focusBtn.classList.toggle('is-on', focusMode); applyIsolation(); },
-    state: function () { return { active: active.id, action: active.semantic, emotion: active.emotion, actors: library.getActors().map(function (a) { return a.getState(); }) }; }
+    state: function () { return { active: active.id, action: active.semantic, emotion: active.emotion, actors: library.getActors().map(function (a) { return a.getState(); }) }; },
+    setDebugCam: function (tx, ty, tz, radius, theta, phi) { debugCam = (radius == null) ? null : { tx: tx, ty: ty, tz: tz, radius: radius, theta: theta || 0, phi: phi || 0.04 }; }
   };
 
   frame();

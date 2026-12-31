@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var TYPE = 'space-actors';
   var THREE_PIN = '0.158.0';
 
@@ -9,14 +9,16 @@
 
   var ACTION_LABELS = {
     idle: '待机', move: '行走', run: '奔跑', sit: '坐下', wave: '挥手', bow: '鞠躬', clap: '鼓掌', talk: '说话', listen: '倾听', think: '思考', sleep: '睡觉', dance: '跳舞', use: '使用', pickUp: '拾取', ride: '骑乘', happy: '开心', sad: '难过', angry: '生气', surprised: '惊讶', click: '点击回应',
-    lie: '伏卧', tailWag: '摇尾', sniff: '嗅探', hover: '漂浮', swirl: '旋绕', pulse: '脉冲', gather: '聚散', scan: '扫描', charge: '充能', armExtend: '伸展', roll: '滚动', nod: '点头', point: '指向', jump: '跳跃'
+    lie: '伏卧', tailWag: '摇尾', sniff: '嗅探', hover: '漂浮', swirl: '旋绕', pulse: '脉冲', gather: '聚散', scan: '扫描', charge: '充能', armExtend: '伸展', roll: '滚动', nod: '点头', point: '指向', jump: '跳跃',
+    fan: '展扇', curtsy: '提裙礼', spin: '旋身', sip: '品奶茶', wink: '眨眼'
   };
 
   var ACTION_DURATION = {
     idle: 0, move: 0, run: 0, hover: 0, lie: 0, tailWag: 0,
     wave: 2.3, bow: 2.1, clap: 2.5, talk: 2.9, listen: 2.6, think: 3.0, sleep: 3.6, dance: 4.4, use: 2.5, pickUp: 2.4, ride: 3.0,
     happy: 2.5, sad: 3.0, angry: 2.5, surprised: 2.1, click: 1.5,
-    swirl: 3.2, pulse: 2.4, gather: 3.0, scan: 3.2, charge: 2.8, armExtend: 2.4, roll: 3.2, nod: 1.8, point: 2.2, jump: 2.2, sniff: 2.4
+    swirl: 3.2, pulse: 2.4, gather: 3.0, scan: 3.2, charge: 2.8, armExtend: 2.4, roll: 3.2, nod: 1.8, point: 2.2, jump: 2.2, sniff: 2.4,
+    fan: 3.2, curtsy: 3.2, spin: 3.4, sip: 3.0, wink: 2.2
   };
 
   var LOOP_ACTIONS = { idle: 1, walk: 1, run: 1, hover: 1, lie: 1, tailWag: 1 };
@@ -31,7 +33,11 @@
     glow: 0x63ddd4,
     dark: 0x161a20,
     cloth: 0x6d7983,
-    glass: 0x8bd4d8
+    glass: 0x8bd4d8,
+    hairLight: 0x8fa4f2, hairDeep: 0x3f49a6,
+    robe: 0x262c63, ribbon: 0x2f3b8f, porcelain: 0xf6f7fc,
+    iris: 0x6b66d9, irisDark: 0x3a2f8f, lip: 0xd98b94, blush: 0xf3a7ae,
+    sock: 0xf5f4fb, shoe: 0x2e3675, fan: 0x5d6fd6, fanLight: 0xbcc9fa, pattern: 0x6d7fd6
   };
 
   var PALETTES = {
@@ -50,6 +56,13 @@
     graphite: {
       name: '石墨', label: 'GRAPHITE', note: '冷银 / 石墨黑 / 电光蓝',
       primary: 0xd3d8dd, secondary: 0x262b31, accent: 0xef863b, metal: 0x8f98a2, skin: 0xc99f88, hair: 0x171b20, glow: 0x76b6ff, dark: 0x0f1216, cloth: 0x4b535d, glass: 0x8ab7e8
+    },
+    qwen: {
+      name: '青花', label: 'QINGHUA', note: '月白 / 青花蓝 / 蓝紫发 / 鎏金',
+      primary: 0xf3f5fd, secondary: 0x4f5fc4, accent: 0x6c7fe0, metal: 0xd8b56e, skin: 0xf5ded2, hair: 0x5a6ac9, glow: 0x9db2ff, dark: 0x222a5e, cloth: 0x4a59b5, glass: 0x9bb0ff,
+      hairLight: 0x93a6f4, hairDeep: 0x3c46a3, robe: 0x262c64, ribbon: 0x2e3a90, porcelain: 0xf7f8fd,
+      iris: 0x6d68dc, irisDark: 0x372c8b, lip: 0xd98a95, blush: 0xf2a6b0,
+      sock: 0xf6f5fb, shoe: 0x2c3474, fan: 0x5b6dd8, fanLight: 0xc2ceff, pattern: 0x6d80da
     }
   };
 
@@ -81,6 +94,13 @@
       actions: COMMON_ACTIONS.concat(['scan', 'charge', 'armExtend', 'roll']),
       extras: ['scan', 'charge', 'armExtend', 'roll'],
       height: 1.68
+    },
+    qwen: {
+      id: 'qwen', name: '千问大小姐', code: 'DAXIAOJIE · Q-05', title: '限定还原', tag: '国风 / FAN TRIBUTE',
+      desc: '社区同人形象「千问大小姐」的程序化 3D 致敬还原：蓝紫长卷发、侧戴青花小帽、粗麻花辫、白底立领长裙与藏蓝大袖，执折扇、携千金锦囊。非官方作品。',
+      actions: COMMON_ACTIONS.concat(['fan', 'curtsy', 'spin', 'sip', 'wink']),
+      extras: ['fan', 'curtsy', 'spin', 'sip', 'wink'],
+      height: 1.70
     }
   };
 

@@ -223,9 +223,9 @@ def run_desktop(exec_path, url, shots_dir):
             }) };
         })()""")
         print("  renderer:", info["renderer"])
-        check(info["version"] == "1.0.0" and info["type"] == "space-actors", "library version/type", info["version"])
-        check(info["kinds"] == ["humanoid", "quadruped", "spirit", "mech"], "4 archetypes spawned in order", info["kinds"])
-        check(len(info["paletteKeys"]) == 4, "4 palettes registered", info["paletteKeys"])
+        check(info["version"] == "1.1.0" and info["type"] == "space-actors", "library version/type", info["version"])
+        check(info["kinds"] == ["humanoid", "quadruped", "spirit", "mech", "qwen"], "4 archetypes + qwen tribute spawned in order", info["kinds"])
+        check(len(info["paletteKeys"]) == 5, "5 palettes registered (4 neutral + qwen)", info["paletteKeys"])
         for a in info["actors"]:
             check(a["size"][1] > 0.9 and a["size"][0] > 0.25 and a["minY"] > -0.25, "%s mesh has plausible bounds" % a["kind"], {"size": [round(v, 2) for v in a["size"]], "minY": round(a["minY"], 3), "children": a["children"]})
         check(info["renderer"]["calls"] > 10 and info["renderer"]["tris"] > 5000, "WebGL actually rendering geometry", info["renderer"])
@@ -243,7 +243,7 @@ def run_desktop(exec_path, url, shots_dir):
             actor.root.traverse(o => { if (o.isMesh || o.isGroup || o.isSprite) { sum += o.rotation.x * 1.13 + o.rotation.y * 1.71 + o.rotation.z * 2.07 + o.position.x * 3.1 + o.position.y * 4.3 + o.position.z * 5.7; n++; } });
             return +sum.toFixed(4);
           }
-          for (const kind of ['humanoid','quadruped','spirit','mech']) {
+          for (const kind of ['humanoid','quadruped','spirit','mech','qwen']) {
             const a = lab.actors[kind];
             const actions = Array.from(new Set(SA.commonActions.concat(SA.archetypes[kind].extras)));
             const local = { kind, total: 0, changed: 0, returnedToIdle: 0, nonLoop: 0, failed: [] };
@@ -440,6 +440,95 @@ def run_mobile(exec_path, url, shots_dir):
         print("  failed requests:", s.failed)
 
 
+def run_qwen(exec_path, url, shots_dir):
+    print("== qwen deep link 1440x900 (focus=qwen) ==")
+    with Session(exec_path, url + "?focus=qwen", 1440, 900, False) as s:
+        time.sleep(0.9)
+        st = s.eval("""(() => {
+          const lab = window.__lab, SA = window.SpaceActors, a = lab.actors.qwen, T = lab.THREE;
+          const box = new T.Box3().setFromObject(a.root), sz = new T.Vector3(); box.getSize(sz);
+          let meshes = 0, totalTris = 0; a.root.traverse(o => { if (o.isMesh) { meshes++; const g = o.geometry; if (g && g.index) totalTris += g.index.count / 3; else if (g && g.attributes.position) totalTris += g.attributes.position.count / 3; } });
+          return { active: lab.getActive().id, focusLabel: document.getElementById('focusBtn').textContent, visible: lab.library.getActors().filter(x => x.visible).map(x => x.id),
+            extras: Array.from(document.querySelectorAll('.act-btn.extra')).map(b => b.dataset.action),
+            size: [sz.x, sz.y, sz.z].map(v => +v.toFixed(3)), minY: +box.min.y.toFixed(3), meshes, tris: Math.round(totalTris),
+            paletteName: a.palette.name, title: document.getElementById('activeCode').textContent + ' / ' + document.getElementById('activeTag').textContent,
+            roster: Array.from(document.querySelectorAll('.char-btn')).map(b => b.dataset.kind), version: SA.VERSION };
+        })()""")
+        print("  qwen:", {k: st[k] for k in ("active", "focusLabel", "visible", "extras", "size", "minY", "meshes", "tris", "paletteName", "title")})
+        check(st["active"] == "qwen" and st["focusLabel"] == "合览", "?focus=qwen opens focused on qwen", st)
+        check(st["visible"] == ["qwen"], "focus mode isolates qwen", st["visible"])
+        check(st["extras"] == ["fan", "curtsy", "spin", "sip", "wink"], "qwen extra action chips built", st["extras"])
+        check(1.58 < st["size"][1] < 1.82 and abs(st["minY"]) < 0.08, "qwen standing height ~1.7m, feet on ground", {"size": st["size"], "minY": st["minY"]})
+        check(st["roster"] == ["humanoid", "quadruped", "spirit", "mech", "qwen"], "roster lists 5 actors", st["roster"])
+        s.screenshot(os.path.join(shots_dir, "qwen_idle.png"))
+
+        # close-up face for inspection
+        s.eval("window.__lab.setDebugCam(0, 1.52, 0.14, 1.05, 0, 0.02); 0")
+        time.sleep(0.5)
+        s.screenshot(os.path.join(shots_dir, "qwen_face.png"))
+        # upper-body portrait
+        s.eval("window.__lab.setDebugCam(0, 1.28, 0.14, 2.1, 0.14, 0.04); 0")
+        time.sleep(0.5)
+        s.screenshot(os.path.join(shots_dir, "qwen_portrait.png"))
+        # side/three-quarter orbit
+        s.eval("window.__lab.setDebugCam(0, 0.95, 0.14, 4.2, 0.72, 0.06); 0")
+        time.sleep(0.5)
+        s.screenshot(os.path.join(shots_dir, "qwen_three_quarter.png"))
+        # back view
+        s.eval("window.__lab.setDebugCam(0, 0.95, 0.14, 4.2, 2.95, 0.08); 0")
+        time.sleep(0.5)
+        s.screenshot(os.path.join(shots_dir, "qwen_back.png"))
+        # front again & actions
+        s.eval("window.__lab.setDebugCam(null); window.__lab.snap(); 0")
+        time.sleep(1.2)
+        shots = [("fan", 1.25), ("curtsy", 1.1), ("spin", 0.95), ("sip", 1.25), ("wink", 0.55)]
+        for act, wait in shots:
+            s.eval("(() => { const a = window.__lab.actors.qwen; a.play('%s'); 0; })()" % act)
+            time.sleep(wait)
+            s.screenshot(os.path.join(shots_dir, "qwen_%s.png" % act))
+            stx = s.eval("window.__lab.actors.qwen.getState()")
+            check(stx["action"] == act or stx["semantic"] == act, "qwen action %s running" % act, stx.get("action"))
+        # talk with bubble
+        s.eval("(() => { const a = window.__lab.actors.qwen; a.play('idle'); a.say('老大，这套青花行头可还入眼？', {duration: 6000, talk: true}); 0; })()")
+        time.sleep(0.8)
+        s.screenshot(os.path.join(shots_dir, "qwen_talk.png"))
+        # palette swap keeps signature porcelain white & qwen palette restores
+        pal = s.eval("""(() => { const SA = window.SpaceActors, a = window.__lab.actors.qwen; a.setPalette('ember');
+          const hair = a.built.H.materials.find(e => e.role === 'hair').mat.color.getHex();
+          const porcelain = a.built.H.materials.find(e => e.role === 'porcelain').mat.color.getHex();
+          const okEmber = hair === SA.palettes.ember.hair; const porcKept = porcelain === SA.palettes.qwen.porcelain;
+          a.setPalette('qwen');
+          const restored = a.built.H.materials.find(e => e.role === 'hair').mat.color.getHex() === SA.palettes.qwen.hair;
+          return { okEmber, porcKept, restored, label: document.getElementById('paletteName').textContent }; })()""")
+        check(pal["okEmber"] and pal["porcKept"] and pal["restored"] and pal["label"] == "青花", "qwen palette swaps and restores; porcelain stays white", pal)
+        errs = s.console_errors + s.exceptions
+        check(errs == [], "qwen desktop: no console errors / exceptions", errs)
+        print("  failed requests:", s.failed)
+
+
+def run_mobile_qwen(exec_path, url, shots_dir):
+    print("== mobile qwen 390x844 (focus=qwen) ==")
+    with Session(exec_path, url + "?focus=qwen", 390, 844, True) as s:
+        time.sleep(1.0)
+        lay = s.eval("""(() => { const r = document.getElementById('roster').getBoundingClientRect(); const sw = document.documentElement.scrollWidth; const vw = window.innerWidth; const b = document.querySelector('.char-btn[data-kind="qwen"]').getBoundingClientRect(); return { sw, vw, active: window.__lab.getActive().id, rosterW: r.width, qwenRight: b.right, qwenLeft: b.left }; })()""")
+        print("  layout:", lay)
+        check(lay["active"] == "qwen" and lay["sw"] <= lay["vw"] + 2, "mobile deep link selects qwen, no page overflow", lay)
+        check(lay["qwenLeft"] >= 0 and lay["qwenRight"] <= lay["vw"] + 1, "mobile roster fits all 5 buttons (qwen visible)", lay)
+        s.screenshot(os.path.join(shots_dir, "mobile_qwen.png"))
+        # tap qwen-specific fan button
+        s.eval("(() => { const b = document.querySelector('.act-btn.extra[data-action=\"fan\"]'); if (b) b.scrollIntoView({block: 'nearest', inline: 'nearest'}); 0; })()")
+        time.sleep(0.3)
+        rb = s.eval("(() => { const b = document.querySelector('.act-btn.extra[data-action=\"fan\"]'); const r = b.getBoundingClientRect(); return [r.x + r.width/2, r.y + r.height/2, r.width, r.height]; })()")
+        s.touch_tap(rb[0], rb[1])
+        s.wait_for("window.__lab.getActive().action === 'fan'", timeout=3.0, desc="touch tap qwen fan extra")
+        time.sleep(0.9)
+        s.screenshot(os.path.join(shots_dir, "mobile_qwen_fan.png"))
+        check(True, "mobile: tap fan chip plays qwen fan action")
+        errs = s.console_errors + s.exceptions
+        check(errs == [], "mobile qwen: no console errors / exceptions", errs)
+        print("  failed requests:", s.failed)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--shots-dir", default=os.path.join(tempfile.gettempdir(), "space_characters"))
@@ -456,6 +545,8 @@ def main():
     try:
         run_desktop(exec_path, url, args.shots_dir)
         run_mobile(exec_path, url, args.shots_dir)
+        run_qwen(exec_path, url, args.shots_dir)
+        run_mobile_qwen(exec_path, url, args.shots_dir)
     except Exception as e:
         ok = False
         print("FAILED:", e)

@@ -2,11 +2,12 @@
 
 **一套可复用的程序化 3D 角色库，为多个 Space 网页提供统一的中性角色模板。**
 
-首期包含四种原型：**人形 / 四足动物 / 悬浮灵体 / 机械体**。全部由代码程序化构建，不依赖 Blender、不加载外部 GLB/贴图，换皮、换动作和接入现有 Three.js 场景都不需要重写角色。
+包含四种中性原型：**人形 / 四足动物 / 悬浮灵体 / 机械体**，以及 v1.1.0 新增的限定还原角色 **千问大小姐（`qwen`，社区同人形象的程序化 3D 致敬）**。全部由代码程序化构建，不依赖 Blender、不加载外部 GLB/贴图，换皮、换动作和接入现有 Three.js 场景都不需要重写角色。
 
 - 在线演示（GitHub Pages）：<https://byfbaish.github.io/space-characters/>
+- 千问大小姐直达（聚焦视图）：<https://byfbaish.github.io/space-characters/qwen.html> （或 `index.html?focus=qwen`）
 - 仓库：<https://github.com/byfbaish/space-characters>
-- 版本：`v1.0.0`
+- 版本：`v1.1.0`
 - Three.js 固定版本：`r158`（`0.158.0`，UMD）
 
 ---
@@ -15,10 +16,10 @@
 
 | 能力 | 说明 |
 | --- | --- |
-| 四种原型 | `humanoid` 行者、`quadruped` 灵兽、`spirit` 星灯、`mech` 机偶 |
-| 高密度程序化建模 | 写实 PBR 材质、外露关节、服装/鞍具/纱幕/机甲分件、手指、面部与 LED 表情；单角色约 3–10 万三角面 |
-| 统一动作接口 | 20 个通用动作 + 各原型 3–4 个专属动作，语义一致、自动适配置换 |
-| 中性模板换皮 | 4 套内置调色板（晨雾 / 余烬 / 极光 / 石墨）；所有主色、辅色、金属、发光材质随 palette 联动更新 |
+| 五种角色 | `humanoid` 行者、`quadruped` 灵兽、`spirit` 星灯、`mech` 机偶、`qwen` 千问大小姐（限定还原） |
+| 高密度程序化建模 | 写实 PBR 材质、外露关节、服装/鞍具/纱幕/机甲分件、手指、面部与 LED 表情；千问大小姐约 13 万三角面、500+ 分件 |
+| 统一动作接口 | 20 个通用动作 + 各原型 3–5 个专属动作，语义一致、自动适配置换 |
+| 中性模板换皮 | 5 套内置调色板（晨雾 / 余烬 / 极光 / 石墨 / 青花）；所有主色、辅色、金属、发光材质随 palette 联动更新；千问的青花白裙与纹样为固定材质，不会因换皮被染色 |
 | 场景实体 | 真正的 Three.js `Object3D`：参与遮挡、阴影、地形放置、`Raycaster` 拾取，可移动、转向、缩放 |
 | 运行时演出 | 程序化关节动画 + 指数阻尼（无 AnimationMixer）、情绪表情、DOM 对话气泡、事件系统 |
 | 多 Space 复用 | IIFE 经典脚本，暴露全局 `SpaceActors`；宿主注入自己的 `THREE` 实例即可，零构建运行 |
@@ -86,11 +87,11 @@ canvas.addEventListener('pointerup', (e) => {
 
 ### 3. 本地预览
 
-直接打开 `index.html` 即可（经典脚本，无 CORS 依赖）。演示页包含：四角色同台展台、单角色聚焦、24 个动作实验、换皮、点击反应与气泡、拖动/滚轮/双指缩放。
+直接打开 `index.html` 即可（经典脚本，无 CORS 依赖）。演示页包含：五角色同台展台（千问大小姐居中）、单角色聚焦、25 个动作实验、换皮、点击反应与气泡、拖动/滚轮/双指缩放。`?focus=<kind>` 可直接聚焦指定角色（`qwen.html` 是 `?focus=qwen` 的短入口）。
 
 ---
 
-## 四种原型
+## 五种角色
 
 | id | 名称 | 代号 | 定位 | 专属动作（extras） |
 | --- | --- | --- | --- | --- |
@@ -98,6 +99,14 @@ canvas.addEventListener('pointerup', (e) => {
 | `quadruped` | 灵兽 | `STARHOUND · Q-02` | 四足动物：带鞍具与蓬松鬃尾，可巡游、伏卧、被骑乘 | `lie` 伏卧、`tailWag` 摇尾、`sniff` 嗅探 |
 | `spirit` | 星灯 | `LUMINA · S-03` | 悬浮灵体：瓷面、金环、半透明纱幕与光带碎片，靠光色和姿态表达情绪 | `hover` 漂浮、`swirl` 旋绕、`pulse` 脉冲、`gather` 聚散 |
 | `mech` | 机偶 | `KITE · M-04` | 机械体：LED 面屏、外露关节、能量核心、检修背包与踵轮 | `scan` 扫描、`charge` 充能、`armExtend` 伸展、`roll` 滚动 |
+| `qwen` | 千问大小姐 | `DAXIAOJIE · Q-05` | 限定还原：国风少女，蓝紫长卷发、侧戴青花小帽、粗麻花辫、白底立领长裙、藏蓝大袖外袍、折扇、千金锦囊 | `fan` 展扇、`curtsy` 提裙礼、`spin` 旋身、`sip` 品奶茶、`wink` 眨眼 |
+
+### 千问大小姐 · 还原说明与致谢
+
+- 形象来源：阿里千问 APP 社区同人拟人形象「千问大小姐 / 千问娘」，由 B 站创作者 **ZipZipPipe** 在《大AI和小AI们》中设计，以 **CC BY-NC-SA 4.0** 开放二创，后被千问官方认领并用于 APP 主题。本仓库中的 `qwen` 是**非官方、非商用**的程序化 3D 同人致敬，不代表阿里或作者官方授权；再分发/二创请遵循 CC BY-NC-SA 4.0 并署名原作者。
+- 外观设定：蓝紫渐变大眼睛、深蓝紫长卷发与发梢微卷、一股粗麻花辫（辫尾深蓝蝴蝶结）、头顶斜戴白底青花小帽（蓝底 Qwen 徽章 + 白色缎带蝴蝶结与流苏）、白色立领长裙（金色盘扣、蓝宝石胸针）、深蓝腰封与前侧格纹蝴蝶结、身后大蝴蝶结、藏蓝大袖外袍（金边回纹与云纹）、白色青花前片、右手浅蓝缎面折扇（紫珠蓝穗）、左手千金锦囊（白底青花 + Qwen 徽章 + 蓝绳金链流苏）、金色菱形耳坠、白花边短袜与藏蓝鞋。
+- 程序化实现：全部几何、Canvas 贴图与动画由 `src/55_qwen.js` 生成；面部五官为贴合脸部曲面的 wrapped decal，支持睁眼 / 闭眼 / 笑眼 / 单眼 wink 与五种嘴型；扇子、锦囊、奶茶杯每帧跟随手腕，`sip` 动作会暂时收起锦囊、举起珍珠奶茶。
+- 徽章：帽徽/锦囊徽章使用 Simple Icons 的 Qwen 标志 path（Simple Icons 为 CC0），仅用于致敬标识。
 
 ### 通用动作（20 个）
 
@@ -116,11 +125,11 @@ canvas.addEventListener('pointerup', (e) => {
 
 | 字段 / 方法 | 说明 |
 | --- | --- |
-| `SpaceActors.VERSION` | `'1.0.0'` |
+| `SpaceActors.VERSION` | `'1.1.0'` |
 | `SpaceActors.TYPE` | `'space-actors'` |
 | `SpaceActors.THREE_PIN` | `'0.158.0'` |
-| `SpaceActors.archetypes` | 四种原型元数据（`name` / `code` / `title` / `desc` / `actions` / `extras` / `height`） |
-| `SpaceActors.palettes` | `{ mist, ember, aurora, graphite }` 四套调色板；每套含 `name / label / note / primary / secondary / accent / metal / skin / hair / glow / dark / cloth / glass` |
+| `SpaceActors.archetypes` | 五种角色元数据（`name` / `code` / `title` / `desc` / `actions` / `extras` / `height`） |
+| `SpaceActors.palettes` | `{ mist, ember, aurora, graphite, qwen }` 五套调色板；每套含 `name / label / note / primary / secondary / accent / metal / skin / hair / glow / dark / cloth / glass`，`qwen` 另含青花角色专用色键（`robe / ribbon / porcelain / iris / fan / pattern` 等） |
 | `SpaceActors.defaultPalette` | 默认色值表（`DEFAULT_PALETTE`） |
 | `SpaceActors.commonActions` | 20 个通用动作名 |
 | `SpaceActors.actionLabels` | 动作 → 中文标签 |
@@ -202,6 +211,7 @@ src/
   30_quadruped.js buildQuadruped
   40_spirit.js    buildSpirit
   50_mech.js      buildMech
+  55_qwen.js      buildQwen（限定还原 · 千问大小姐）
   60_runtime.js   Actor / createLibrary / createStudioEnvironment / 公开导出 / IIFE 闭合
   build.py        按顺序拼接到根目录 space-actors.js
 ```
@@ -213,7 +223,7 @@ node --check space-actors.js # 语法检查
 
 - 修改现有原型：编辑对应的 `NN_*.js`，保持 builder 返回 `{ root, rig, tick, H, actions, bubbleOffset, applyPalette, dispose }`。
 - 新增原型：在 `00_head.js` 的 `ARCHETYPES` 注册元数据，新增 `buildXxx(H, spec)`，并在 `60_runtime.js` 的 `BUILDERS` 中登记即可。
-- 后续版本方向（不属于 v1.0.0）：角色包 / 角色槽注册表、服装与头饰独立插槽、更多专属动作与双人/多人互动编排、GLB/VRM 外部角色适配器。
+- 后续版本方向：角色包 / 角色槽注册表、服装与头饰独立插槽、更多专属动作与双人/多人互动编排、GLB/VRM 外部角色适配器。
 
 ---
 
@@ -225,12 +235,13 @@ python tests/cdp_demo.py
 
 `tests/cdp_demo.py` 使用 Python 标准库 + 本机 Chrome/Chromium（或 Playwright 缓存的 headless shell）通过 CDP 驱动真实页面，SwiftShader 软件渲染 WebGL，覆盖：
 
-- 四原型生成、包围盒、WebGL 实际渲染几何；
-- 每个原型的全部 20 个通用动作 + 专属动作：可播放、姿态确实变化、有限动作按时回到 `idle`；
+- 五角色生成、包围盒、WebGL 实际渲染几何；
+- 每个角色的全部 20 个通用动作 + 专属动作：可播放、姿态确实变化、有限动作按时回到 `idle`；
 - 换皮（UI 色板点击 + runtime）与材质颜色同步；
 - 气泡 DOM 投影与自动消失；
 - 动作按钮点击、3D 拾取、拖动环绕、滚轮缩放、聚焦模式隔离；
-- 移动端 390×844：无溢出、无重叠、触摸选择角色、点按角色反应、双指缩放、单指拖动、色板点按。
+- 移动端 390×844：无溢出、无重叠、触摸选择角色、点按角色反应、双指缩放、单指拖动、色板点按；五角色 roster 在手机宽度内全部可见；
+- `?focus=qwen` 深链：聚焦千问大小姐、专属动作芯片、换皮后青花瓷白不被污染、移动端点按「展扇」动作；并输出近景 / 四分之三 / 背面 / 表情与动作截图。
 
 截图默认输出到系统临时目录 `space_characters/`。可通过环境变量 `CHROME_PATH` 指定浏览器路径。
 
@@ -260,6 +271,7 @@ python tests/cdp_demo.py
 ```
 space-characters/
 ├── index.html            交互演示页（桌面 + 移动端）
+├── qwen.html             千问大小姐聚焦入口（跳转 index.html?focus=qwen）
 ├── space-actors.js       构建产物：单文件角色库（IIFE → window.SpaceActors）
 ├── vendor/three.min.js   Three.js r158 UMD（演示页用）
 ├── src/                  分段源码 + build.py
@@ -270,4 +282,6 @@ space-characters/
 
 ## License
 
-MIT © 2026 byfbaish
+代码部分：MIT © 2026 byfbaish。
+
+「千问大小姐 / 千问娘」原始角色设计归原作者 ZipZipPipe 所有，以 CC BY-NC-SA 4.0 开放二创；本仓库的 `qwen` 角色为非官方同人致敬，相关内容不用于商业用途。Qwen 名称与标志为其权利人资产，本仓库仅在致敬徽章中引用 Simple Icons（CC0）提供的矢量 path，不代表官方合作或授权。
