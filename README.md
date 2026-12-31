@@ -1,0 +1,273 @@
+# SpaceActors
+
+**一套可复用的程序化 3D 角色库，为多个 Space 网页提供统一的中性角色模板。**
+
+首期包含四种原型：**人形 / 四足动物 / 悬浮灵体 / 机械体**。全部由代码程序化构建，不依赖 Blender、不加载外部 GLB/贴图，换皮、换动作和接入现有 Three.js 场景都不需要重写角色。
+
+- 在线演示（GitHub Pages）：<https://byfbaish.github.io/space-characters/>
+- 仓库：<https://github.com/byfbaish/space-characters>
+- 版本：`v1.0.0`
+- Three.js 固定版本：`r158`（`0.158.0`，UMD）
+
+---
+
+## 特性
+
+| 能力 | 说明 |
+| --- | --- |
+| 四种原型 | `humanoid` 行者、`quadruped` 灵兽、`spirit` 星灯、`mech` 机偶 |
+| 高密度程序化建模 | 写实 PBR 材质、外露关节、服装/鞍具/纱幕/机甲分件、手指、面部与 LED 表情；单角色约 3–10 万三角面 |
+| 统一动作接口 | 20 个通用动作 + 各原型 3–4 个专属动作，语义一致、自动适配置换 |
+| 中性模板换皮 | 4 套内置调色板（晨雾 / 余烬 / 极光 / 石墨）；所有主色、辅色、金属、发光材质随 palette 联动更新 |
+| 场景实体 | 真正的 Three.js `Object3D`：参与遮挡、阴影、地形放置、`Raycaster` 拾取，可移动、转向、缩放 |
+| 运行时演出 | 程序化关节动画 + 指数阻尼（无 AnimationMixer）、情绪表情、DOM 对话气泡、事件系统 |
+| 多 Space 复用 | IIFE 经典脚本，暴露全局 `SpaceActors`；宿主注入自己的 `THREE` 实例即可，零构建运行 |
+| 移动端支持 | 演示页支持单指拖动环绕、双指捏合缩放、触摸拾取；手机端自动聚焦当前角色 |
+
+---
+
+## 快速开始
+
+### 1. 引入文件
+
+仓库根目录的 `space-actors.js` 是构建产物，直接引用即可。宿主需要提供自己的 Three.js 命名空间（演示页使用 `vendor/three.min.js`，r158 UMD）。
+
+```html
+<script src="./vendor/three.min.js"></script>
+<script src="./space-actors.js"></script>
+```
+
+> 如果宿主网页已通过 `<script src="https://.../three.min.js">` 等方式加载 Three.js，保持同一个 `THREE` 实例即可，不要重复打包两份 Three.js。
+
+### 2. 挂进已有场景
+
+```js
+const library = SpaceActors.createLibrary({
+  THREE: window.THREE,
+  scene, camera, renderer,                 // scene 必需；camera/renderer 用于拾取和气泡投影
+  bubbleRoot: document.getElementById('bubbles'), // 可选：对话气泡容器
+  palette: 'mist'                          // 可选：默认调色板
+});
+
+// 生成角色：一个在 [-2, 0, 0]、面向镜头的人形
+const wayfarer = library.spawn('humanoid', {
+  id: 'host-a',
+  name: '阿行',
+  position: [-2, 0, 0],
+  rotationY: 0.2,
+  scale: 1,
+  palette: 'mist'
+});
+
+// 换肤、动作、情绪、说话
+wayfarer.setPalette('ember');
+wayfarer.play('wave');                 // 有限动作播完自动回到 idle
+wayfarer.setEmotion('happy');          // 也可持续表情；setEmotion('neutral') 恢复
+wayfarer.say('欢迎来到这个 Space。', { duration: 3000 }); // 自动播放 talk 并弹出气泡
+
+// 系统内部互动：走到目标点、转身、停下
+wayfarer.moveTo([2, 0, 1.5], { speed: 1.1, onArrive(actor) { actor.face(camera.position); } });
+
+// 每帧驱动
+function tick() {
+  requestAnimationFrame(tick);
+  const dt = clock.getDelta();          // 秒
+  library.update(dt);
+  renderer.render(scene, camera);
+}
+tick();
+
+// 鼠标/触摸点击时拾取角色
+canvas.addEventListener('pointerup', (e) => {
+  const picked = library.pick(e.clientX, e.clientY);
+  if (picked) { picked.play('click'); picked.say('你好。', { duration: 2000 }); }
+});
+```
+
+### 3. 本地预览
+
+直接打开 `index.html` 即可（经典脚本，无 CORS 依赖）。演示页包含：四角色同台展台、单角色聚焦、24 个动作实验、换皮、点击反应与气泡、拖动/滚轮/双指缩放。
+
+---
+
+## 四种原型
+
+| id | 名称 | 代号 | 定位 | 专属动作（extras） |
+| --- | --- | --- | --- | --- |
+| `humanoid` | 行者 | `WAYFARER · H-01` | 通用人形：可换装、可做表情，适合访客、住客、Muse 新形象槽位 | `nod` 点头、`point` 指向、`jump` 跳跃 |
+| `quadruped` | 灵兽 | `STARHOUND · Q-02` | 四足动物：带鞍具与蓬松鬃尾，可巡游、伏卧、被骑乘 | `lie` 伏卧、`tailWag` 摇尾、`sniff` 嗅探 |
+| `spirit` | 星灯 | `LUMINA · S-03` | 悬浮灵体：瓷面、金环、半透明纱幕与光带碎片，靠光色和姿态表达情绪 | `hover` 漂浮、`swirl` 旋绕、`pulse` 脉冲、`gather` 聚散 |
+| `mech` | 机偶 | `KITE · M-04` | 机械体：LED 面屏、外露关节、能量核心、检修背包与踵轮 | `scan` 扫描、`charge` 充能、`armExtend` 伸展、`roll` 滚动 |
+
+### 通用动作（20 个）
+
+`idle` 待机 · `move` 行走 · `run` 奔跑 · `sit` 坐下 · `wave` 挥手 · `bow` 鞠躬 · `clap` 鼓掌 · `talk` 说话 · `listen` 倾听 · `think` 思考 · `sleep` 睡觉 · `dance` 跳舞 · `use` 使用 · `pickUp` 拾取 · `ride` 骑乘 · `happy` 开心 · `sad` 难过 · `angry` 生气 · `surprised` 惊讶 · `click` 点击回应
+
+- 别名：`walk` → `move`、`float` → `hover`。
+- 循环动作：`idle`、`move`、`run`、`hover`、`lie`、`tailWag`；其余为有限时长动作，结束后自动回到 `idle`。
+- 动作名大小写不敏感（`pickUp` / `pickup` / `pickUp` 都能解析到规范名）。
+- 表情与情绪：`neutral` / `happy` / `sad` / `angry` / `surprised` / `think` / `sleep`。动作本身带表情覆盖（例如 `mech` 的 LED 面屏、`spirit` 的瓷面与光色），`setEmotion` 则提供持续情绪并在指定时长后恢复。
+
+---
+
+## API
+
+### 命名空间 `SpaceActors`
+
+| 字段 / 方法 | 说明 |
+| --- | --- |
+| `SpaceActors.VERSION` | `'1.0.0'` |
+| `SpaceActors.TYPE` | `'space-actors'` |
+| `SpaceActors.THREE_PIN` | `'0.158.0'` |
+| `SpaceActors.archetypes` | 四种原型元数据（`name` / `code` / `title` / `desc` / `actions` / `extras` / `height`） |
+| `SpaceActors.palettes` | `{ mist, ember, aurora, graphite }` 四套调色板；每套含 `name / label / note / primary / secondary / accent / metal / skin / hair / glow / dark / cloth / glass` |
+| `SpaceActors.defaultPalette` | 默认色值表（`DEFAULT_PALETTE`） |
+| `SpaceActors.commonActions` | 20 个通用动作名 |
+| `SpaceActors.actionLabels` | 动作 → 中文标签 |
+| `SpaceActors.actionDurations` | 动作 → 默认时长（秒） |
+| `SpaceActors.resolvePalette(p)` | 接受调色板名、局部色值对象或空值，返回合并后的完整 palette |
+| `SpaceActors.createLibrary(opts)` | 创建运行时库（见下） |
+| `SpaceActors.createStudioEnvironment(THREE, renderer)` | 可选：生成 canvas 等距柱状渐变 + PMREM 的影棚环境贴图，供展台类页面使用；不需要可忽略 |
+
+### `createLibrary(opts)`
+
+| 参数 | 必需 | 说明 |
+| --- | --- | --- |
+| `THREE` | 是 | 宿主注入的 Three.js 命名空间（r158 验证） |
+| `scene` | 否（建议） | 角色 `root` 会 `scene.add()` 到这里；不传则只是不自动入场景，可自行 `scene.add(actor.root)` |
+| `camera` | 拾取/气泡需要 | 用于 `pick()` 和气泡投影 |
+| `renderer` | 拾取/气泡需要 | 读取画布尺寸与 `getBoundingClientRect()` |
+| `bubbleRoot` | 气泡需要 | DOM 容器，气泡绝对定位投影在角色头顶；不传则 `say()` 只发事件 |
+| `palette` | 否 | 默认调色板（默认 `mist`） |
+
+返回的 `library`：
+
+| 方法 | 说明 |
+| --- | --- |
+| `spawn(kind, spec?)` | 创建并返回 `Actor`。`spec`：`id`、`name`、`position: [x,y,z]`、`rotationY`、`scale`、`palette`、`emotion` |
+| `getActors()` / `getActor(id)` | 获取全部 / 指定角色 |
+| `update(dt)` | 每帧更新角色、移动、气泡寿命和投影；`dt` 单位秒，内部自动钳制到 0.05 |
+| `pick(clientX, clientY)` | 用注入的相机做 Raycaster 拾取，返回命中的 `Actor` 或 `null` |
+| `project(actor, localPoint?)` | 把角色局部坐标投影为屏幕坐标 `{x, y, visible}` |
+| `setPaused(bool)` / `isPaused()` | 暂停 / 继续整个库 |
+| `setTimeScale(n)` | 时间倍率（最小 0.05） |
+| `setCamera(camera)` / `setRenderer(renderer)` | 相机或画布变化后更新引用 |
+| `on(event, fn)` / `off` / `emit` | 库级事件；目前 `spawn` |
+| `dispose()` | 移除所有角色并释放材质/几何/贴图/气泡 |
+
+### `Actor`
+
+| 属性 / 方法 | 说明 |
+| --- | --- |
+| `id` / `kind` / `name` / `root` | 身份与场景根节点（`root` 是 `THREE.Group`）；`actor` 亦写在 `root.userData.spaceActor` 上 |
+| `palette` / `visible` / `action` / `semantic` | 当前调色板、可见性、当前解析后的动作名、当前语义动作名 |
+| `play(action, { loop?, duration?, onDone? })` | 播放动作；非法动作会被忽略并触发 `unsupported` 事件，退回 `idle` |
+| `stop()` | 停止移动并回到 `idle` |
+| `setEmotion(name, { duration?, after? })` | 设置持续情绪；带 `duration` 时到期恢复（默认 `neutral`） |
+| `say(text, { duration?, talk? })` | 弹出气泡（毫秒），默认同时播放 `talk`；`talk:false` 可只说话不改动作 |
+| `moveTo([x, y, z] | {x,z}, { speed?, onArrive? })` | 在 XZ 平面走向目标，自动转向并播放 `move`；到达后若没有别的动作则回到 `idle` |
+| `moveBy(delta, opts)` | 相对目标移动 |
+| `face([x,y,z] | {x,z}, { immediate? })` | 平滑转向目标（`yaw = atan2(dx, dz)`） |
+| `setPosition(x,y,z)` / `setScale(s)` / `setVisible(bool)` | 直接变换 |
+| `setPalette(name | patch)` | 换皮：支持内置调色板名或局部色值对象，实时更新 PBR 材质并发出 `palette` 事件 |
+| `getState()` | 返回 JSON 安全状态：`id/kind/name/action/resolvedAction/emotion/moving/palette/position/rotationY/visible` |
+| `on(event, fn)` / `off` / `emit` | 角色事件：`action`、`actionEnd`、`emotion`、`say`、`moveStart`、`arrive`、`palette`、`unsupported`、`dispose` |
+| `dispose()` | 从场景与库中移除并释放资源 |
+| `built` | 底层模型构建结果：`root`、`rig`（骨骼关节字典）、`tick(dt, time, state)`、`H`（材质/几何/贴图管理）、`actions`、`bubbleOffset`、`applyPalette` |
+
+> 角色面朝 `+Z`，脚底在 `y = 0`。`moveTo` 只在 XZ 平面移动，不改变 `y`，方便宿主按地形高度自行调整 `root.position.y`。
+
+---
+
+## 接入已有 Space 的建议
+
+1. **Three.js 版本**：推荐与演示页一致固定 r158 UMD，宿主把同一个 `THREE` 实例注入 `createLibrary`。本库没有和特定渲染循环绑定，适配已有 `requestAnimationFrame` 或渲染管线只需每帧调用 `library.update(dt)`。
+2. **角色槽位**：把角色当作 `scene` 中的普通实体放置，利用 `root.position` / `rotationY` / `scale` 即可。拾取时调用 `library.pick`，或把 `actor.root` 加进宿主自己的 Raycaster 目标列表（命中检测会沿父链找到 `userData.spaceActor`）。
+3. **替换 Muse 形象**：`humanoid` 是中性模板，不绑定任何世界观。未来新形象可作为新的角色包（独立 builder 或外部 GLB/VRM 适配器）接入，保持同一套 `play / setEmotion / say / moveTo / setPalette / tick` 契约即可替换槽位。
+4. **换皮约定**：模型材质通过 `H.mat(role)` 创建，`role` 属于 palette 键时才会随换皮变色；`H.fixed()` 为固定材质（例如 LED 屏幕黑底、橡胶、关节）。修改 `src/00_head.js` 的 `PALETTES` 即可增删调色板。
+5. **DOM 气泡**：库会在首次创建时注入少量 `.sa-bubble` 样式；`bubbleRoot` 需要 `position: relative/absolute` 且置于画布上方。若宿主使用 Shadow DOM 或自己的 HUD，监听 `say` 事件自行渲染即可。
+6. **性能**：每个角色都有独立材质/几何（约 3–10 万三角面，视原型而定），同屏 4–8 个角色对桌面浏览器无压力；低端设备可按需减少同屏数量或使用 `setVisible(false)` 隐藏非焦点角色。
+
+---
+
+## 自定义与扩展
+
+源码按职责拆成可拼接分段，根目录 `space-actors.js` 是构建产物：
+
+```
+src/
+  00_head.js      常量、动作表、原型元数据、调色板、数学与调色工具、IIFE 开头
+  10_helpers.js   PBR 材质与几何 helper（H.mat / H.box / H.roundedBoxGeo / H.tube / glowSprite…）
+  20_humanoid.js  buildHumanoid
+  30_quadruped.js buildQuadruped
+  40_spirit.js    buildSpirit
+  50_mech.js      buildMech
+  60_runtime.js   Actor / createLibrary / createStudioEnvironment / 公开导出 / IIFE 闭合
+  build.py        按顺序拼接到根目录 space-actors.js
+```
+
+```bash
+python src/build.py          # 重新生成 space-actors.js
+node --check space-actors.js # 语法检查
+```
+
+- 修改现有原型：编辑对应的 `NN_*.js`，保持 builder 返回 `{ root, rig, tick, H, actions, bubbleOffset, applyPalette, dispose }`。
+- 新增原型：在 `00_head.js` 的 `ARCHETYPES` 注册元数据，新增 `buildXxx(H, spec)`，并在 `60_runtime.js` 的 `BUILDERS` 中登记即可。
+- 后续版本方向（不属于 v1.0.0）：角色包 / 角色槽注册表、服装与头饰独立插槽、更多专属动作与双人/多人互动编排、GLB/VRM 外部角色适配器。
+
+---
+
+## 构建与回归测试
+
+```bash
+python tests/cdp_demo.py
+```
+
+`tests/cdp_demo.py` 使用 Python 标准库 + 本机 Chrome/Chromium（或 Playwright 缓存的 headless shell）通过 CDP 驱动真实页面，SwiftShader 软件渲染 WebGL，覆盖：
+
+- 四原型生成、包围盒、WebGL 实际渲染几何；
+- 每个原型的全部 20 个通用动作 + 专属动作：可播放、姿态确实变化、有限动作按时回到 `idle`；
+- 换皮（UI 色板点击 + runtime）与材质颜色同步；
+- 气泡 DOM 投影与自动消失；
+- 动作按钮点击、3D 拾取、拖动环绕、滚轮缩放、聚焦模式隔离；
+- 移动端 390×844：无溢出、无重叠、触摸选择角色、点按角色反应、双指缩放、单指拖动、色板点按。
+
+截图默认输出到系统临时目录 `space_characters/`。可通过环境变量 `CHROME_PATH` 指定浏览器路径。
+
+---
+
+## GitHub 调研与致谢
+
+开工前按要求先调研了同类开源项目，结论是：**没有现成包能同时覆盖「四种原型（含非人形）+ 代码程序化高细节建模 + 换皮 + 多 Space 统一运行时」**。因此复用 Three.js 核心，借鉴 MIT 项目的骨架与动作思路，自研薄运行时与四原型外观；以下项目未拷贝代码（仅许可明确者作为方案参考）：
+
+| 项目 | 许可 | 参考点 |
+| --- | --- | --- |
+| [rana-jatin/avatar-stage](https://github.com/rana-jatin/avatar-stage/) | MIT | 运行时程序化动作集、表情/viseme 状态分层；面向已绑定 GLB，不生成模型 |
+| [VicenteBarrientos/ossature](https://github.com/VicenteBarrientos/ossature) | MIT | 纯 Three.js 的程序化人形骨架与 FK pose 思路 |
+| [SpaceChakra/humanoid-rig](https://github.com/SpaceChakra/humanoid-rig) | MIT | 分层 pose 状态机与脚底贴地契约；只做低模人 + 狗 |
+| [Amarel-Taylor-Scott/fieldwork-quadrupeds](https://github.com/Amarel-Taylor-Scott/fieldwork-quadrupeds) | MIT | 四足运动步态实验参考 |
+| [pixiv/three-vrm](https://github.com/pixiv/three-vrm/) | MIT | 未来外部 VRM 角色包适配器候选 |
+| [ch-bas/rocketbox-threejs](https://github.com/ch-bas/rocketbox-threejs) | MIT | 「改用现成绑定 GLB」的备选参考，本期未采用 |
+| [GordenSun/3DRobot](https://github.com/GordenSun/3DRobot) / [mizchi/modeling-playground](https://github.com/mizchi/modeling-playground) / [TrentSterling/critters](https://github.com/TrentSterling/critters) | 无许可 | 仅作展示/思路参考，未复用代码 |
+| [boytchev/mannequin.js](https://boytchev.github.io/mannequin.js/docs/userguide.html) | GPL-3.0 | 许可不兼容，放弃 |
+
+另外，运行时只依赖 [Three.js](https://threejs.org/)（MIT，演示页内置 r158 UMD）。`vendor/three.min.js` 来自 Three.js r158 发行文件。
+
+---
+
+## 目录
+
+```
+space-characters/
+├── index.html            交互演示页（桌面 + 移动端）
+├── space-actors.js       构建产物：单文件角色库（IIFE → window.SpaceActors）
+├── vendor/three.min.js   Three.js r158 UMD（演示页用）
+├── src/                  分段源码 + build.py
+├── tests/                零依赖 CDP 回归脚本（cdp_demo.py / cdp_client.py）
+├── README.md
+└── LICENSE
+```
+
+## License
+
+MIT © 2026 byfbaish

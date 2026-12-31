@@ -1,0 +1,134 @@
+(function (global) {
+  'use strict';
+
+  var VERSION = '1.0.0';
+  var TYPE = 'space-actors';
+  var THREE_PIN = '0.158.0';
+
+  var COMMON_ACTIONS = ['idle', 'move', 'run', 'sit', 'wave', 'bow', 'clap', 'talk', 'listen', 'think', 'sleep', 'dance', 'use', 'pickUp', 'ride', 'happy', 'sad', 'angry', 'surprised', 'click'];
+
+  var ACTION_LABELS = {
+    idle: '待机', move: '行走', run: '奔跑', sit: '坐下', wave: '挥手', bow: '鞠躬', clap: '鼓掌', talk: '说话', listen: '倾听', think: '思考', sleep: '睡觉', dance: '跳舞', use: '使用', pickUp: '拾取', ride: '骑乘', happy: '开心', sad: '难过', angry: '生气', surprised: '惊讶', click: '点击回应',
+    lie: '伏卧', tailWag: '摇尾', sniff: '嗅探', hover: '漂浮', swirl: '旋绕', pulse: '脉冲', gather: '聚散', scan: '扫描', charge: '充能', armExtend: '伸展', roll: '滚动', nod: '点头', point: '指向', jump: '跳跃'
+  };
+
+  var ACTION_DURATION = {
+    idle: 0, move: 0, run: 0, hover: 0, lie: 0, tailWag: 0,
+    wave: 2.3, bow: 2.1, clap: 2.5, talk: 2.9, listen: 2.6, think: 3.0, sleep: 3.6, dance: 4.4, use: 2.5, pickUp: 2.4, ride: 3.0,
+    happy: 2.5, sad: 3.0, angry: 2.5, surprised: 2.1, click: 1.5,
+    swirl: 3.2, pulse: 2.4, gather: 3.0, scan: 3.2, charge: 2.8, armExtend: 2.4, roll: 3.2, nod: 1.8, point: 2.2, jump: 2.2, sniff: 2.4
+  };
+
+  var LOOP_ACTIONS = { idle: 1, walk: 1, run: 1, hover: 1, lie: 1, tailWag: 1 };
+
+  var DEFAULT_PALETTE = {
+    primary: 0xe7e0d2,
+    secondary: 0x39434f,
+    accent: 0xc97f48,
+    metal: 0xbaa27c,
+    skin: 0xd9ab8d,
+    hair: 0x2b3038,
+    glow: 0x63ddd4,
+    dark: 0x161a20,
+    cloth: 0x6d7983,
+    glass: 0x8bd4d8
+  };
+
+  var PALETTES = {
+    mist: {
+      name: '晨雾', label: 'MIST', note: '暖白 / 石板灰 / 湖水青',
+      primary: 0xe7e0d2, secondary: 0x39434f, accent: 0xc97f48, metal: 0xbaa27c, skin: 0xd9ab8d, hair: 0x2b3038, glow: 0x63ddd4, dark: 0x161a20, cloth: 0x6d7983, glass: 0x8bd4d8
+    },
+    ember: {
+      name: '余烬', label: 'EMBER', note: '骨白 / 赤陶 / 琥珀光',
+      primary: 0xefe0cd, secondary: 0x4b2f2b, accent: 0xd25732, metal: 0xc5975c, skin: 0xd5a07f, hair: 0x2c1d1c, glow: 0xffb24c, dark: 0x1b1211, cloth: 0x8b5c4f, glass: 0xf3b36f
+    },
+    aurora: {
+      name: '极光', label: 'AURORA', note: '霜白 / 深青 / 薄荷绿',
+      primary: 0xdcf1ec, secondary: 0x223c45, accent: 0x7a67d8, metal: 0xa8c8c9, skin: 0xcfa993, hair: 0x1c2b35, glow: 0x69f0bd, dark: 0x0d1a23, cloth: 0x4e7c84, glass: 0x9ef0dc
+    },
+    graphite: {
+      name: '石墨', label: 'GRAPHITE', note: '冷银 / 石墨黑 / 电光蓝',
+      primary: 0xd3d8dd, secondary: 0x262b31, accent: 0xef863b, metal: 0x8f98a2, skin: 0xc99f88, hair: 0x171b20, glow: 0x76b6ff, dark: 0x0f1216, cloth: 0x4b535d, glass: 0x8ab7e8
+    }
+  };
+
+  var ARCHETYPES = {
+    humanoid: {
+      id: 'humanoid', name: '行者', code: 'WAYFARER · H-01', title: '通用人形', tag: '人形 / HUMANOID',
+      desc: '可换装、可做表情的中性人形模板，适合访客、住客、Muse 新形象槽位。',
+      actions: COMMON_ACTIONS.concat(['nod', 'point', 'jump']),
+      extras: ['nod', 'point', 'jump'],
+      height: 1.75
+    },
+    quadruped: {
+      id: 'quadruped', name: '灵兽', code: 'STARHOUND · Q-02', title: '四足动物', tag: '四足 / QUADRUPED',
+      desc: '带鞍具与蓬松鬃尾的四足模板，可巡游、伏卧、被骑乘。',
+      actions: COMMON_ACTIONS.concat(['lie', 'tailWag', 'sniff']),
+      extras: ['lie', 'tailWag', 'sniff'],
+      height: 1.28
+    },
+    spirit: {
+      id: 'spirit', name: '星灯', code: 'LUMINA · S-03', title: '悬浮灵体', tag: '灵体 / SPIRIT',
+      desc: '瓷面、金环与半透明纱幕构成的悬浮灵体，靠光色与姿态表达情绪。',
+      actions: COMMON_ACTIONS.concat(['hover', 'swirl', 'pulse', 'gather']),
+      extras: ['hover', 'swirl', 'pulse', 'gather'],
+      height: 1.85
+    },
+    mech: {
+      id: 'mech', name: '机偶', code: 'KITE · M-04', title: '机械体', tag: '机械 / MECH',
+      desc: '带 LED 面屏、外露关节与能量核心的紧凑机偶，适合工具型智能体。',
+      actions: COMMON_ACTIONS.concat(['scan', 'charge', 'armExtend', 'roll']),
+      extras: ['scan', 'charge', 'armExtend', 'roll'],
+      height: 1.68
+    }
+  };
+
+  var ACTION_ALIASES = { walk: 'move', run: 'run', float: 'hover', idle2: 'idle' };
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function fract(v) { return v - Math.floor(v); }
+  function damp(a, b, lambda, dt) { return a + (b - a) * (1 - Math.exp(-lambda * dt)); }
+  function dampAngle(a, b, lambda, dt) {
+    var d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+    return a + d * (1 - Math.exp(-lambda * dt));
+  }
+  function easeOutCubic(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+  function easeInOut(t) { t = clamp(t, 0, 1); return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function pulse(t) { return Math.sin(Math.PI * clamp(t, 0, 1)); }
+  function bounceOut(t) {
+    t = clamp(t, 0, 1);
+    var n1 = 7.5625, d1 = 2.75;
+    if (t < 1 / d1) return n1 * t * t;
+    if (t < 2 / d1) { t -= 1.5 / d1; return n1 * t * t + 0.75; }
+    if (t < 2.5 / d1) { t -= 2.25 / d1; return n1 * t * t + 0.9375; }
+    t -= 2.625 / d1; return n1 * t * t + 0.984375;
+  }
+  function toHexNumber(v, fallback) {
+    if (typeof v === 'number' && isFinite(v)) return v;
+    if (typeof v === 'string') {
+      var s = v.replace('#', '').trim();
+      if (s.length === 3) s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2];
+      if (/^[0-9a-fA-F]{6}$/.test(s)) return parseInt(s, 16);
+    }
+    return fallback;
+  }
+  function mergePalette(base, patch) {
+    var out = {};
+    for (var k in base) out[k] = base[k];
+    for (var kk in patch) {
+      if (kk in base || kk === 'name') out[kk] = (kk === 'name') ? patch[kk] : toHexNumber(patch[kk], base[kk] || 0xffffff);
+    }
+    return out;
+  }
+  function clonePalette(p) { var o = {}; for (var k in p) o[k] = p[k]; return o; }
+
+  function resolvePalette(p) {
+    if (!p) return clonePalette(DEFAULT_PALETTE);
+    if (typeof p === 'string') {
+      var named = PALETTES[p];
+      return named ? mergePalette(DEFAULT_PALETTE, named) : clonePalette(DEFAULT_PALETTE);
+    }
+    return mergePalette(DEFAULT_PALETTE, p);
+  }
