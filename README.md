@@ -282,26 +282,36 @@ python tests/cdp_demo.py
 
 ## Blender 精模资产 · 千问大小姐 Q版
 
-程序化 `qwenChibi` 之外，仓库新增一条 **Blender（bpy）直接建模** 路线，目标是把角色还原度从「几何意向」推进到「手办级 Q 版精模」。
+程序化 `qwenChibi` 之外，仓库有一条 **Blender（bpy）直接建模** 路线，验收基准是 Q 版正面原画立绘（`chibi.jpg`）。
 
 - 在线预览（可旋转 / 缩放 / 切视角）：<https://byfbaish.github.io/space-characters/blender.html>
-- Web 资产：`assets/qwen-chibi/qwen_chibi.glb`（**192,532 三角面 / 469 个独立部件 / 42 种 PBR 材质 / 3.7 MB**）
-- Blender 源文件：`assets/qwen-chibi/qwen_chibi.blend`（Blender 5.2.6 LTS）
-- 生成脚本：`tools/blender/build_qwen_chibi.py`（全程序化 bpy 脚本，可一键重建）；`tools/blender/export_glb.py`（剔除灯光/背景后导出 GLB）
-- 预览图：`assets/qwen-chibi/preview_front.jpg`、`preview_34.jpg`、`preview_face.jpg`、`preview_web.jpg`
+- Web 资产：`assets/qwen-chibi/qwen_chibi.glb`（**v2：152,928 三角面 / 366 个网格部件 / 376 节点 / 43 种 PBR 材质 / 3.15 MB**）
+- Blender 源文件：`assets/qwen-chibi/qwen_chibi.blend`（Blender 5.2.6 LTS，EEVEE 后台渲染）
+- 生成脚本：`tools/blender/build_qwen_v2.py`（v2 重建脚本，按原画正交对位量比例后从零建模）；`tools/blender/export_glb.py`（剔除灯光/背景/地面后导出 GLB）
+- 预览与对照：`assets/qwen-chibi/preview_front.jpg`、`preview_34.jpg`、`preview_face.jpg`、`preview_web.jpg`、`compare_ref_v2.jpg`（原图与 v2 同高并排）、`overlay_ref_v2.jpg`（50% 叠加对位）
 
-**本版包含的实体几何**：圆脸胚体与多层虹膜大眼（巩膜/虹膜渐变/瞳孔/高光/上下睫毛）、40+ 束带状发片（刘海、鬓发、波浪长发、后发）、斜戴藏青贝雷帽（白绒边、金线、Qwen 徽章、白蝴蝶结、蓝宝石流苏）、粗麻花辫、白立领内衬与金扣、藏蓝大袖外袍（金边+回纹）、蓝白百褶裙、带金色滚边的白围裙与蓝色花卉刺绣线稿、腰间 Qwen 徽章蝴蝶结与流苏、折扇（扇骨/扇钉/星纹/流苏）、Qwen 锦囊（抽绳、绒边、徽章、侧流苏）、白袜与蓝色圆头鞋。
+### v2 重建（当前版本）
+
+不再沿用 v1 的比例与设计参数，改为先测量原图（内容框 736px = 1.62 世界高，Z 轴向上、面向 -Y）再逐层建模：
+
+- **头部**：蛋形脸 + 收窄下巴；虹膜堆叠大眼（巩膜、虹膜环、上暗部、下亮部、两条横光带、瞳孔、三个高光点、上睫毛粗弧、下睫毛）；细软淡紫眉毛；腮红与小鼻点。
+- **头发**：连续壳面 + V 形缺口刘海（带暗槽线与高光发束）；15 束 S 形波浪长发（外层压于袖前）；三股 120° 相位缠绕麻花辫 + 发尾、金环、十字花坠、蓝菱与蓝流苏。
+- **贝雷帽**：倾斜软帽（左低右高）、白绒球边、金虚线缝线、Qwen 圆徽章、白蝴蝶结与垂坠流苏。
+- **服饰**：藏蓝后摆 + 左右不对称外袍侧摆（画面左宽幅带回纹与金带，画面右前缘露出蓝裙）；白色百褶衬裙（波浪摆）；蓝色弧段侧裙（金边 + 菱形金线格纹）；白围裙（淡蓝刺绣滚边、扇贝花边、百合线稿与茎叶圆点）；白上衣（立领、V 形项链绳、蓝珠金菱形吊坠、4 对金盘扣）。
+- **袖与手**：裸肩上臂 + 藏蓝喇叭袖（金环、白袖口、粉内衬、回纹袖缘与垂坠片）+ 手掌五指。
+- **腰饰 / 腿袜鞋**：蓝腰带白细边、画面左 Qwen 圆徽章 + 三环蝴蝶结 + 飘带金尖、中右迷你蝴蝶结、深蓝细绳弧垂金珠与十字花坠；白袜荷叶边、藏青圆头玛丽珍鞋 + 蓝鞋带金扣鞋头蝴蝶结。
 
 **复现命令**：
 
 ```bash
-blender.exe -b --factory-startup --python tools/blender/build_qwen_chibi.py -- --stage full --out ./out
-blender.exe -b ./out/qwen_chibi_full.blend --python tools/blender/export_glb.py -- assets/qwen-chibi/qwen_chibi.glb
+blender.exe -b --factory-startup --python tools/blender/build_qwen_v2.py -- --stage full --out ./out
+blender.exe -b ./out/qwen_v2_full.blend --python tools/blender/export_glb.py -- assets/qwen-chibi/qwen_chibi.glb
 python tests/cdp_model_view.py --view three --out ./out/viewer.png   # 本地浏览器截图回归
 ```
 
-**下一阶段**：骨骼绑定（头/身/双臂/腿/发束/裙摆/流苏）→ 导出带动作的 GLB → 接入 `space-actors` 外部模型 Actor 适配器，并提供从 `qwenChibi` 无缝切换的入口。
+**与 v1 的关系**：v1（`tools/blender/build_qwen_chibi.py`，192,532 面 / 469 部件，含折扇与锦囊）保留脚本，但已被 v2 取代，因外观更像旧程序化模型而非原图。v2 仍属风格化近似：发束体量偏粗带状、脸部偏手办质感，与手绘原画尚有差距。
 
+**下一阶段**：骨骼绑定（头/身/双臂/腿/发束/裙摆/流苏）→ 导出带动作的 GLB → 接入 `space-actors` 外部模型 Actor 适配器，并提供从 `qwenChibi` 无缝切换的入口。
 ---
 ## 目录
 
