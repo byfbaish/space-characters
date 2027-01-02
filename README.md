@@ -14,7 +14,7 @@
 - 三个限定还原角色插槽：
   - **千问大小姐**：`assets/qwen-chibi-parts/qwen_chibi_parts.glb`，22 个独立部件 / 99,991 三角面 / 3 × 1K 贴图，整模刚性演出（待机呼吸浮动、弹跳、旋身、行礼等）。
   - **大肥鱼鲸鱼娘**：`assets/dafeiyu-chibi/dafeiyu_chibi.glb`，14 个独立部件 / 99,995 三角面 / 3 × 1K 贴图，待机时鲸尾绕尾根轻摆 + 整体呼吸，另支持摇尾、旋身、跳跃等整模动作。
-  - **Claude**：`assets/claude-chibi-parts/claude_chibi_parts.glb`，14 个独立部件 / 100,000 三角面 / 3 × 1K 贴图，整模刚性演出（呼吸待机、提裙礼、旋身、跳跃等）。
+  - **Claude**：`assets/claude-chibi-parts/claude_chibi_parts.glb`，14 个独立部件 / 100,000 三角面 / 3 × 1K 贴图，整模刚性演出（呼吸待机、提裙礼、旋身、跳跃与小碎步行走等）。
 - 点击舞台角色或左侧名单可选中、互动气泡；支持「聚焦 / 合览」与移动端聚焦视图。
 - 选中千问、大肥鱼或 Claude 时，信息区提供「打开完整展示页」入口，可跳转对应详情页。
 - 调试钩子：`__HUB_READY__`、`__HUB_ERROR__`、`__lab`（`state()`、`selectActor`、`triggerAction`、`setFocus`、`tributes` 等）。
@@ -47,8 +47,8 @@
 - 由混元 3D 预拆分模型（11 节点 / 约 198.6 万三角面 / 2K×3 贴图）整理而来；修正混合部件并重拆为 14 个独立部件，再由 Blender 统一减面到 100,000 三角面 / 1K 贴图。
 - 混合部件重拆：原 `part_1` 皮肤组按连通壳体拆为头·脸（`part_12`，49 壳体 / 1,062 面）、双手（`part_13`，52 壳体 / 1,040 面）与身体皮肤（`part_1`，182 壳体 / 2,512 面）；原 `part_6` 中混入的左侧腰饰飘带拆为 `part_11`（6 壳体 / 409 面），头花飘带保留为 `part_6`（39 壳体 / 1,201 面）。
 - 14 个独立部件节点：`part_0 … part_13`，点击模型或右侧列表高亮、换色、隐藏/显示；支持拆解 / 装配按钮与 0–100% 滑杆、正面 / 3/4 / 侧面 / 背面视角、自动旋转、移动端底部「部件」面板；暖赤陶 / 铜橙主题。
-- 整模无骨骼刚性演出：呼吸待机、弹跳、转圈、行礼；不绑骨、不做蒙皮顶点变形。
-- 调试钩子：`__CLAUDE_READY__`、`__CLAUDE_ERROR__`、`__CLAUDE_STATE__()`、`__CLAUDE_SELECT__(id)`、`__CLAUDE_EXPLODE__(v,snap)`、`__CLAUDE_COLOR__(hex)`、`__CLAUDE_IDLE__(bool)`、`__CLAUDE_MOTION__()`、`__CLAUDE_PLAY__(action)`。
+- 整模无骨骼刚性演出：呼吸待机、弹跳、转圈、行礼与小碎步走路；小碎步由已独立的左右鞋（`part_2` / `part_3`）交替小幅前后摆动与抬起，配合身体起伏与裙摆轻摆，步幅控制在裙摆内部空间；不做腿部蒙皮或大跨步，避免穿模。
+- 调试钩子：`__CLAUDE_READY__`、`__CLAUDE_ERROR__`、`__CLAUDE_STATE__()`、`__CLAUDE_SELECT__(id)`、`__CLAUDE_EXPLODE__(v,snap)`、`__CLAUDE_COLOR__(hex)`、`__CLAUDE_IDLE__(bool)`、`__CLAUDE_WALK__(bool)`、`__CLAUDE_MOTION__()`、`__CLAUDE_PLAY__(action)`。
 - 资产：`assets/claude-chibi-parts/claude_chibi_parts.glb`（14 节点 / 100,000 三角面 / 3 × 1K 贴图 / 6.71 MB）、`claude_chibi_parts.blend`、`preview_*.jpg`。
 
 ## 源码结构

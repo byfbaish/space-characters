@@ -120,7 +120,7 @@
     },
     claude: {
       id: 'claude', name: 'Claude', code: 'C-07 · CLAUDE', title: '成人版限定', tag: 'Claude / 暖橙洋装',
-      desc: '混元 3D 组件拆分 Claude 成人版：14 个独立部件、100,000 三角面、3 张 1K 贴图。无骨骼整模演出（呼吸、弹跳、旋身、提裙礼），不做蒙皮变形；非官方二创，商用需确认授权。',
+      desc: '混元 3D 组件拆分 Claude 成人版：14 个独立部件、100,000 三角面、3 张 1K 贴图。无骨骼整模演出（呼吸、弹跳、旋身、提裙礼、小碎步走路），不做蒙皮变形；非官方二创，商用需确认授权。',
       actions: COMMON_ACTIONS.concat(['curtsy', 'spin', 'jump']),
       extras: ['curtsy', 'spin', 'jump'],
       height: 1.32,

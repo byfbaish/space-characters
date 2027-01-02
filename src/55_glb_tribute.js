@@ -67,6 +67,16 @@
       }
     }
 
+    // Optional small-step walk boots (Claude): independent shoes + body bob, no leg split.
+    var shoePair = null;
+    if (kind === 'claude') {
+      var sR = glb.getObjectByName('part_2');
+      var sL = glb.getObjectByName('part_3');
+      if (sR && sL) {
+        shoePair = { R: sR, L: sL, Rrest: sR.position.clone(), Lrest: sL.position.clone() };
+      }
+    }
+
     var qTmp = new T.Quaternion();
     var eTmp = new T.Euler();
     var vTmp = new T.Vector3();
@@ -77,11 +87,16 @@
     var enterDur = cfg.entrance != null ? cfg.entrance : 0.95;
     var disposed = false;
     var tailRollDeg = 0, tailYawDeg = 0;
+    var walkPhase = 0, walkWeight = 0;
 
     function tick(dt, time, st) {
       if (disposed) return;
       var act = (st && st.action) || 'idle';
       var at = (st && st.actionTime) || 0;
+      var claudeWalking = (kind === 'claude' && act === 'walk');
+      walkWeight += ((claudeWalking ? 1 : 0) - walkWeight) * Math.min(1, dt * 7);
+      if (walkWeight < 0.001 && !claudeWalking) walkWeight = 0;
+      if (claudeWalking || walkWeight > 0.001) walkPhase += dt * (Math.PI * 2) / 0.92;
 
       // Base idle: gentle breathing / float; whale also swings its tail rigidly.
       var baseY = 0, baseRY = 0, baseRX = 0, baseRZ = 0;
@@ -124,9 +139,17 @@
       var u = clamp(at / dur, 0, 1);
       var s = Math.sin(Math.PI * u);
       if (act === 'walk') {
-        yAct = Math.abs(Math.sin(time * 7.4)) * 0.022;
-        rxAct = 0.03;
-        rzAct = Math.sin(time * 7.4) * 0.022;
+        if (kind === 'claude') {
+          var wph = walkPhase;
+          yAct = Math.abs(Math.sin(wph)) * 0.012 * walkWeight;
+          rxAct = 0.012 * walkWeight;
+          ryAct = Math.sin(wph) * 0.028 * walkWeight;
+          rzAct = Math.sin(wph) * 0.016 * walkWeight;
+        } else {
+          yAct = Math.abs(Math.sin(time * 7.4)) * 0.022;
+          rxAct = 0.03;
+          rzAct = Math.sin(time * 7.4) * 0.022;
+        }
       } else if (act === 'run') {
         yAct = Math.abs(Math.sin(time * 9.6)) * 0.04;
         rxAct = 0.06;
@@ -233,7 +256,20 @@
       motion.position.y = yCur + enterY;
       motion.rotation.set(rxCur, ryCur + enterYaw, rzCur, 'XYZ');
       motion.scale.set(sxCur, syCur, szCur);
-      root.userData.tributeState = { kind: kind, action: act, tailRollDeg: tailRollDeg, tailYawDeg: tailYawDeg };
+      if (shoePair) {
+        var sw = walkWeight, sp = walkPhase;
+        shoePair.R.position.set(
+          shoePair.Rrest.x,
+          shoePair.Rrest.y + Math.max(0, Math.cos(sp)) * 0.026 * sw,
+          shoePair.Rrest.z + Math.sin(sp) * 0.058 * sw
+        );
+        shoePair.L.position.set(
+          shoePair.Lrest.x,
+          shoePair.Lrest.y + Math.max(0, -Math.cos(sp)) * 0.026 * sw,
+          shoePair.Lrest.z - Math.sin(sp) * 0.058 * sw
+        );
+      }
+      root.userData.tributeState = { kind: kind, action: act, tailRollDeg: tailRollDeg, tailYawDeg: tailYawDeg, walkWeight: +walkWeight.toFixed(3), walkPhase: +walkPhase.toFixed(3) };
     }
 
     root.userData.tributeInfo = {

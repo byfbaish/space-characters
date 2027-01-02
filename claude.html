@@ -163,7 +163,7 @@
     </div>
     <p class="eyebrow">CLAUDE · HUNYUAN3D · 14 PARTS</p>
     <h1>Claude <em>· 成人版</em></h1>
-    <p class="lede">Claude 成人版由混元 3D 组件拆分模型整理而来。保留 14 个独立部件节点：点击模型或右侧列表可高亮、换色、隐藏，也可以把部件一键拆开再装配回去。无骨骼整模演出仍在：整模呼吸、弹跳、转圈与行礼。</p>
+    <p class="lede">Claude 成人版由混元 3D 组件拆分模型整理而来。保留 14 个独立部件节点：点击模型或右侧列表可高亮、换色、隐藏，也可以把部件一键拆开再装配回去。无骨骼整模演出仍在：整模呼吸、弹跳、转圈、行礼与小碎步走路。</p>
     <div class="stats">
       <div class="stat"><b id="stTri">100,000</b><span>三角面 / TRIANGLES</span></div>
       <div class="stat"><b id="stObj">14</b><span>独立部件 / PARTS</span></div>
@@ -227,6 +227,7 @@
     <button data-act="hop" class="only-desktop">弹跳</button>
     <button data-act="spin" class="only-desktop">转圈</button>
     <button data-act="bow" class="only-desktop">行礼</button>
+    <button id="btnWalk" class="only-desktop" title="裙下小碎步走路">走路</button>
     <span class="sep"></span>
     <button id="btnExplode">拆解</button>
     <label class="range-wrap" title="拖拽查看拆解 / 装配程度">
@@ -354,7 +355,8 @@ const state = {
   selectedId: null, explode: 0, explodeTarget: 0,
   downX: 0, downY: 0, downT: 0, moved: false,
   entrance: { t: 0, dur: 1.1 }, pulseT: 0, pulseDur: 0.85,
-  ready: false, readyAt: 0, idleOn: true, action: null
+  ready: false, readyAt: 0, idleOn: true, action: null,
+  walkOn: false, walkAmt: 0, walkPhase: 0
 };
 const BREATH = { scale: 0.006, y: 0.010, period: 3.6, ramp: 1.2 };
 const ACTION_DUR = { hop: 0.78, spin: 0.95, bow: 1.15 };
@@ -595,7 +597,19 @@ const easeOutBack = u => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math
 const easeInOutCubic = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
 
 const btnIdle = document.getElementById('btnIdle');
+const btnWalk = document.getElementById('btnWalk');
+function setWalk(on){
+  state.walkOn = !!on;
+  if (btnWalk) btnWalk.classList.toggle('is-playing', state.walkOn);
+  if (state.walkOn){
+    state.action = null;
+    highlightAction(null);
+    if (!state.idleOn){ state.idleOn = true; btnIdle.classList.add('is-active'); }
+  }
+}
+btnWalk.addEventListener('click', () => setWalk(!state.walkOn));
 btnIdle.addEventListener('click', () => {
+  if (state.walkOn){ setWalk(false); state.idleOn = true; btnIdle.classList.add('is-active'); return; }
   state.idleOn = !state.idleOn;
   btnIdle.classList.toggle('is-active', state.idleOn);
 });
@@ -605,6 +619,7 @@ function highlightAction(name){
 }
 function playAction(name){
   if (!state.actor || !ACTION_DUR[name]) return;
+  setWalk(false);
   state.action = { name, t: 0, dur: ACTION_DUR[name] };
   state.pulseT = 0;
   highlightAction(name);
@@ -663,7 +678,7 @@ canvas.addEventListener('wheel', e => {
   e.preventDefault();
   state.targetDist = Math.max(1.35, Math.min(6.2, state.targetDist * (1 + Math.sign(e.deltaY) * 0.09)));
 }, { passive: false });
-canvas.addEventListener('dblclick', () => { selectPart(null); state.action = null; highlightAction(null); setView('front'); });
+canvas.addEventListener('dblclick', () => { selectPart(null); state.action = null; highlightAction(null); setWalk(false); setView('front'); });
 // touch pinch
 canvas.addEventListener('touchstart', e => {
   if (e.touches.length === 2){
@@ -769,9 +784,11 @@ window.__CLAUDE_STATE__ = () => ({
   visible: Object.fromEntries(state.parts.map(m => [m.name, m.visible])),
   highlighted: state.parts.filter(m => m.material && m.material.emissiveIntensity > 0).map(m => m.name),
   idle: state.idleOn,
+  walk: state.walkOn,
   action: state.action ? state.action.name : 'idle',
   actorScale: state.actor ? +state.actor.scale.x.toFixed(5) : 1
 });
+window.__CLAUDE_WALK__ = on => { setWalk(on); return window.__CLAUDE_STATE__(); };
 window.__CLAUDE_SELECT__ = id => { selectPart(id); return window.__CLAUDE_STATE__(); };
 window.__CLAUDE_EXPLODE__ = (v, snap = true) => { setExplode(Number(v), snap); return window.__CLAUDE_STATE__(); };
 window.__CLAUDE_COLOR__ = hex => { applyTint(hex); return window.__CLAUDE_STATE__(); };
@@ -783,6 +800,12 @@ window.__CLAUDE_MOTION__ = () => ({
   ready: !!window.__CLAUDE_READY__,
   action: state.action ? state.action.name : 'idle',
   idle: state.idleOn,
+  walk: state.walkOn,
+  walkAmt: +state.walkAmt.toFixed(3),
+  shoes: ['part_2','part_3'].map(id => {
+    const m = state.partById[id];
+    return m ? { id, y: +m.position.y.toFixed(4), z: +m.position.z.toFixed(4) } : null;
+  }),
   y: state.actor ? +state.actor.position.y.toFixed(3) : 0,
   rx: state.actor ? +state.actor.rotation.x.toFixed(3) : 0,
   ry: state.actor ? +state.actor.rotation.y.toFixed(3) : 0,
@@ -826,6 +849,30 @@ function tick(){
     sx *= 1 - 0.003 * br;
     sz *= 1 - 0.003 * br;
   }
+
+  // small-step walk: independent boots + body bob / skirt sway (no leg split needed)
+  const walkTarget = state.walkOn ? 1 : 0;
+  state.walkAmt += (walkTarget - state.walkAmt) * (1 - Math.exp(-dt * 7));
+  if (state.walkAmt < 0.001 && !state.walkOn) state.walkAmt = 0;
+  if (state.walkAmt > 0.001) state.walkPhase += dt * (Math.PI * 2) / 0.92;
+  if (state.walkAmt > 0.001){
+    const wa = state.walkAmt, wp = state.walkPhase;
+    y += Math.abs(Math.sin(wp)) * 0.012 * wa;
+    ry += Math.sin(wp) * 0.028 * wa;
+    rz += Math.sin(wp) * 0.016 * wa;
+  }
+  ['part_2', 'part_3'].forEach(id => {
+    const mesh = state.partById[id];
+    if (!mesh || !mesh.userData.restPos) return;
+    const rest = mesh.userData.restPos, dir = mesh.userData.explodeDir, ex = state.explode;
+    const sign = id === 'part_2' ? 1 : -1;
+    const wa = state.walkAmt, wp = state.walkPhase;
+    mesh.position.set(
+      rest.x + dir.x * ex,
+      rest.y + dir.y * ex + Math.max(0, sign * Math.cos(wp)) * 0.026 * wa,
+      rest.z + dir.z * ex + Math.sin(wp) * sign * 0.058 * wa
+    );
+  });
 
   // entrance
   if (state.entrance && state.entrance.t < state.entrance.dur){
