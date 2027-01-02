@@ -1,6 +1,6 @@
 # Space Actors · 可复用角色库（含千问大小姐 / 大肥鱼鲸鱼娘 / Claude）
 
-统一的 3D 角色展示与接入页：四个代码程序化原型（行者 / 灵兽 / 星灯 / 机偶）+ 三个最终 GLB 限定还原角色（千问大小姐 Q 版、大肥鱼鲸鱼娘 Q 版、Claude 暖橙洋装 Q 版），共用同一套 SpaceActors 动作、气泡、换皮与场景接口。
+统一的 3D 角色展示与接入页：四个代码程序化原型（行者 / 灵兽 / 星灯 / 机偶）+ 三个最终 GLB 限定还原角色（千问大小姐 Q 版、大肥鱼鲸鱼娘 Q 版、Claude 暖橙洋装成人版），共用同一套 SpaceActors 动作、气泡、换皮与场景接口。
 
 - 在线主页：<https://byfbaish.github.io/space-characters/>（`index.html`）
 - 千问分件展示页：<https://byfbaish.github.io/space-characters/hunyuan.html>
@@ -41,7 +41,7 @@
 - 资产：`assets/dafeiyu-chibi/dafeiyu_chibi.glb`（14 节点 / 99,995 三角面 / 3 × 1K 贴图 / 5.55 MB）、`dafeiyu_chibi.blend`、`preview_web.jpg`。
 - 鲸尾拆分：从原 `part_9` 的 343 个连通壳体中取 14 个尾部/尾鳍壳体（按面数降序索引 `13,17,21,30,31,58,79,88,133,190,195,242,248,256`，原始 66,720 面）独立为 `part_13`；发束未混入；减面后 `part_13` 3,470 面、`part_9` 42,274 面。
 
-### Claude · 暖橙洋装 Q 版（`claude.html`）
+### Claude · 暖橙洋装成人版（`claude.html`）
 
 - 非官方同人二创，商用需自行确认授权。
 - 由混元 3D 预拆分模型（11 节点 / 约 198.6 万三角面 / 2K×3 贴图）整理而来；修正混合部件并重拆为 14 个独立部件，再由 Blender 统一减面到 100,000 三角面 / 1K 贴图。
@@ -57,7 +57,7 @@
 space-characters/
 ├── index.html                  主页：4 个中性原型 + 千问 / Claude / 大肥鱼三个 GLB 插槽
 ├── hunyuan.html                千问大小姐 Q 版 22 部件展示页
-├── claude.html                 Claude Q 版 14 部件展示页
+├── claude.html                 Claude 成人版 14 部件展示页
 ├── dafeiyu.html                大肥鱼鲸鱼娘分件展示页
 ├── space-actors.js             由 src/*.js 拼接构建的 SpaceActors 单文件库（v1.5.0）
 ├── src/                        SpaceActors 源码与 build.py
