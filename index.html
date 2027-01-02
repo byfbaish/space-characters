@@ -791,7 +791,8 @@
       basePhi = 0.12;
     }
     var theta = view.theta;
-    var phi = Math.max(-0.08, Math.min(0.55, basePhi + view.phi));
+    var minPhi = (active && active.kind === 'claude') ? 0.02 : -0.08;
+    var phi = Math.max(minPhi, Math.min(0.55, basePhi + view.phi));
     var radius = baseR * view.zoom;
     var k = 1 - Math.exp(-4.2 * dt);
     camSm.target.x += (tx - camSm.target.x) * k;

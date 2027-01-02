@@ -655,7 +655,7 @@ canvas.addEventListener('pointermove', e => {
   state.lastX = e.clientX; state.lastY = e.clientY;
   if (Math.hypot(e.clientX - state.downX, e.clientY - state.downY) > 5) state.moved = true;
   state.targetYaw -= dx * 0.0085;
-  state.targetPitch = Math.max(-0.28, Math.min(0.55, state.targetPitch + dy * 0.0055));
+  state.targetPitch = Math.max(0.01, Math.min(0.55, state.targetPitch + dy * 0.0055));
 });
 function endDrag(e){
   const wasDragging = state.dragging;
@@ -869,8 +869,8 @@ function tick(){
     const wa = state.walkAmt, wp = state.walkPhase;
     mesh.position.set(
       rest.x + dir.x * ex,
-      rest.y + dir.y * ex + Math.max(0, sign * Math.cos(wp)) * 0.026 * wa,
-      rest.z + dir.z * ex + Math.sin(wp) * sign * 0.058 * wa
+      rest.y + dir.y * ex + Math.max(0, sign * Math.cos(wp)) * 0.020 * wa,
+      rest.z + dir.z * ex + Math.sin(wp) * sign * 0.050 * wa
     );
   });
 

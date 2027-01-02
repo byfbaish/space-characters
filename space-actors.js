@@ -2842,13 +2842,13 @@
         var sw = walkWeight, sp = walkPhase;
         shoePair.R.position.set(
           shoePair.Rrest.x,
-          shoePair.Rrest.y + Math.max(0, Math.cos(sp)) * 0.026 * sw,
-          shoePair.Rrest.z + Math.sin(sp) * 0.058 * sw
+          shoePair.Rrest.y + Math.max(0, Math.cos(sp)) * 0.020 * sw,
+          shoePair.Rrest.z + Math.sin(sp) * 0.050 * sw
         );
         shoePair.L.position.set(
           shoePair.Lrest.x,
-          shoePair.Lrest.y + Math.max(0, -Math.cos(sp)) * 0.026 * sw,
-          shoePair.Lrest.z - Math.sin(sp) * 0.058 * sw
+          shoePair.Lrest.y + Math.max(0, -Math.cos(sp)) * 0.020 * sw,
+          shoePair.Lrest.z - Math.sin(sp) * 0.050 * sw
         );
       }
       root.userData.tributeState = { kind: kind, action: act, tailRollDeg: tailRollDeg, tailYawDeg: tailYawDeg, walkWeight: +walkWeight.toFixed(3), walkPhase: +walkPhase.toFixed(3) };
