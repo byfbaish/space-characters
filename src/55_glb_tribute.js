@@ -1,4 +1,4 @@
-  // GLB tribute actor builder: wraps a final static GLB asset (Qwen Hunyuan / Dafeiyu whale)
+  // GLB tribute actor builder: wraps a final static GLB asset (Qwen Hunyuan / Dafeiyu whale / Claude)
   // as a SpaceActors actor with rigid whole-body motion only — no skeletal skinning.
   function buildGlbTribute(H, spec) {
     var T = H.THREE;
@@ -43,7 +43,7 @@
       var mats = Array.isArray(o.material) ? o.material : [o.material];
       mats.forEach(function (m) {
         if (!m) return;
-        if (kind === 'qwen') m.side = T.DoubleSide;
+        if (kind === 'qwen' || kind === 'claude') m.side = T.DoubleSide;
         if (m.envMapIntensity != null) m.envMapIntensity = cfg.envMapIntensity != null ? cfg.envMapIntensity : 0.85;
         m.needsUpdate = true;
       });

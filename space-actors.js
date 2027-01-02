@@ -1,7 +1,7 @@
 /*!
- * SpaceActors v1.4.0
+ * SpaceActors v1.5.0
  * Reusable procedural 3D character library for Three.js (r158).
- * Archetypes: humanoid / quadruped / spirit / mech + GLB tributes qwen / dafeiyu.
+ * Archetypes: humanoid / quadruped / spirit / mech + GLB tributes qwen / dafeiyu / claude.
  * MIT License. Built by byfbaish.
  * Runtime usage: SpaceActors.createLibrary({ THREE, scene, camera, renderer, bubbleRoot })
  */
@@ -12,7 +12,7 @@
 (function (global) {
   'use strict';
 
-  var VERSION = '1.4.0';
+  var VERSION = '1.5.0';
   var TYPE = 'space-actors';
   var THREE_PIN = '0.158.0';
 
@@ -74,6 +74,13 @@
       hairLight: 0x93a6f4, hairDeep: 0x3c46a3, robe: 0x262c64, ribbon: 0x2e3a90, porcelain: 0xf7f8fd,
       iris: 0x6d68dc, irisDark: 0x372c8b, lip: 0xd98a95, blush: 0xf2a6b0,
       sock: 0xf6f5fb, shoe: 0x2c3474, fan: 0x5b6dd8, fanLight: 0xc2ceff, pattern: 0x6d80da
+    },
+    claude: {
+      name: '赤陶', label: 'TERRACOTTA', note: '奶油白 / 赤陶橙 / 暖金',
+      primary: 0xfff3e6, secondary: 0xc65f3a, accent: 0xe08a5f, metal: 0xe8c08a, skin: 0xf6d9c8, hair: 0xd96a2c, glow: 0xffb37a, dark: 0x2a1710, cloth: 0xc65f3a, glass: 0xf0b080,
+      hairLight: 0xf08a4a, hairDeep: 0xa8431c, robe: 0xfff0e0, ribbon: 0x2a1a14, porcelain: 0xfff6ee,
+      iris: 0xd96b3a, irisDark: 0x6e2e16, lip: 0xd97878, blush: 0xf2a09a,
+      sock: 0xfff4e8, shoe: 0xf0e2d4, fan: 0xe08a5f, fanLight: 0xffd0aa, pattern: 0xd96b4a
     }
   };
 
@@ -121,6 +128,14 @@
       extras: ['tailWag', 'spin', 'jump'],
       height: 1.34,
       detail: 'dafeiyu.html'
+    },
+    claude: {
+      id: 'claude', name: 'Claude', code: 'C-07 · CLAUDE', title: 'Q版限定', tag: 'Claude / 暖橙洋装',
+      desc: '混元 3D 组件拆分 Q 版 Claude：14 个独立部件、100,000 三角面、3 张 1K 贴图。无骨骼整模演出（呼吸、弹跳、旋身、提裙礼），不做蒙皮变形；非官方二创，商用需确认授权。',
+      actions: COMMON_ACTIONS.concat(['curtsy', 'spin', 'jump']),
+      extras: ['curtsy', 'spin', 'jump'],
+      height: 1.32,
+      detail: 'claude.html'
     }
   };
 
@@ -2565,7 +2580,7 @@
 
 /* ===== 55_glb_tribute.js ===== */
 
-  // GLB tribute actor builder: wraps a final static GLB asset (Qwen Hunyuan / Dafeiyu whale)
+  // GLB tribute actor builder: wraps a final static GLB asset (Qwen Hunyuan / Dafeiyu whale / Claude)
   // as a SpaceActors actor with rigid whole-body motion only — no skeletal skinning.
   function buildGlbTribute(H, spec) {
     var T = H.THREE;
@@ -2610,7 +2625,7 @@
       var mats = Array.isArray(o.material) ? o.material : [o.material];
       mats.forEach(function (m) {
         if (!m) return;
-        if (kind === 'qwen') m.side = T.DoubleSide;
+        if (kind === 'qwen' || kind === 'claude') m.side = T.DoubleSide;
         if (m.envMapIntensity != null) m.envMapIntensity = cfg.envMapIntensity != null ? cfg.envMapIntensity : 0.85;
         m.needsUpdate = true;
       });
@@ -2829,6 +2844,7 @@
     spirit: buildSpirit,
     mech: buildMech,
     qwen: buildGlbTribute,
+    claude: buildGlbTribute,
     dafeiyu: buildGlbTribute
   };
 

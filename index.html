@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Space Actors · 可复用角色库 · 含千问大小姐与大肥鱼鲸鱼娘</title>
-<meta name="description" content="Space Actors — 四种可复用程序化 3D 角色原型：人形、四足动物、悬浮灵体、机械体，外加两个限定还原角色「千问大小姐」与「大肥鱼鲸鱼娘」。统一接口，一套代码安插进任何 Space。">
+<title>Space Actors · 可复用角色库 · 含千问大小姐、大肥鱼鲸鱼娘与 Claude</title>
+<meta name="description" content="Space Actors — 四种可复用程序化 3D 角色原型：人形、四足动物、悬浮灵体、机械体，外加三个限定还原角色「千问大小姐」「大肥鱼鲸鱼娘」与「Claude」。统一接口，一套代码安插进任何 Space。">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
   :root {
@@ -53,10 +53,10 @@
   .hero h1 em { font-style: normal; color: var(--accent); }
   .lede { margin: 0; max-width: 255px; font-size: 12.5px; line-height: 1.75; color: rgba(240, 235, 226, .58); }
 
-  .roster { margin-top: 22px; display: flex; flex-direction: column; gap: 5px; }
+  .roster { margin-top: 18px; display: flex; flex-direction: column; gap: 4px; }
   .char-btn {
     position: relative; display: grid; grid-template-columns: 26px 1fr auto; align-items: center; column-gap: 8px;
-    width: 100%; padding: 9px 11px 9px 10px; border-radius: 12px; border: 1px solid transparent;
+    width: 100%; padding: 8px 11px 8px 10px; border-radius: 12px; border: 1px solid transparent;
     text-align: left; cursor: pointer; color: rgba(240, 235, 226, .7); transition: background .22s ease, border-color .22s ease, color .22s ease, transform .22s ease;
   }
   .char-btn:hover { background: rgba(255, 255, 255, .04); color: rgba(240, 235, 226, .92); }
@@ -70,7 +70,7 @@
   .char-role { font-size: 10px; color: rgba(240, 235, 226, .38); letter-spacing: .05em; }
   .char-btn.is-active .char-role { color: rgba(232, 176, 108, .82); }
 
-  .active-info { margin-top: 17px; padding-top: 13px; border-top: 1px solid var(--line); }
+  .active-info { margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--line); }
   .active-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; color: rgba(240, 235, 226, .46); }
   .active-head .tag { color: rgba(232, 176, 108, .85); letter-spacing: .06em; font-family: var(--sans); font-size: 10px; }
   .active-desc { margin: 9px 0 10px; font-size: 12px; line-height: 1.7; color: rgba(240, 235, 226, .58); min-height: 40px; }
@@ -131,6 +131,13 @@
   #loader span { font-family: var(--mono); font-size: 10px; letter-spacing: .3em; color: rgba(240, 235, 226, .45); }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .loader-ring { animation: none; } }
+
+  @media (max-height: 780px) and (min-width: 821px) {
+    .hero { margin-top: 16px; }
+    .roster { margin-top: 12px; gap: 3px; }
+    .char-btn { padding: 6px 11px 6px 10px; }
+    .active-desc { display: none; }
+  }
 
   @media (max-width: 1100px) and (min-width: 821px) {
     .left-panel { left: 24px; top: 24px; width: 254px; }
@@ -198,14 +205,14 @@
       </div>
       <div>
         <div class="brand-name">SPACE ACTORS</div>
-        <div class="brand-sub">可复用角色库 · v1.4.0</div>
+        <div class="brand-sub">可复用角色库 · v1.5.0</div>
       </div>
     </header>
 
     <section class="hero">
-      <p class="eyebrow">4 NEUTRAL TEMPLATES + 2 TRIBUTES</p>
+      <p class="eyebrow">4 NEUTRAL TEMPLATES + 3 TRIBUTES</p>
       <h1>会走进任何 <em>Space</em> 的角色。</h1>
-      <p class="lede">一套统一接口，四种中性原型，外加两个限定还原角色：千问大小姐（22 部件 Q 版 Hunyuan 模型）与大肥鱼鲸鱼娘（14 部件 Q 版）。前四种由代码程序化构建，后两种加载最终 GLB 资产，共用同一套动作、气泡与场景接口。</p>
+      <p class="lede">一套统一接口，四种中性原型，外加三个限定还原角色：千问大小姐（22 部件 Q 版 Hunyuan 模型）、大肥鱼鲸鱼娘（14 部件 Q 版）与 Claude（14 部件暖橙洋装 Q 版）。前四种由代码程序化构建，后三种加载最终 GLB 资产，共用同一套动作、气泡与场景接口。</p>
     </section>
 
     <nav class="roster" id="roster" aria-label="角色原型"></nav>
@@ -268,16 +275,17 @@
   window.__HUB_READY__ = false;
   Promise.all([
     loadGlb('./assets/qwen-chibi-parts/qwen_chibi_parts.glb'),
-    loadGlb('./assets/dafeiyu-chibi/dafeiyu_chibi.glb')
+    loadGlb('./assets/dafeiyu-chibi/dafeiyu_chibi.glb'),
+    loadGlb('./assets/claude-chibi-parts/claude_chibi_parts.glb')
   ]).then(function (results) {
-    start(results[0].scene, results[1].scene);
+    start(results[0].scene, results[1].scene, results[2].scene);
   }).catch(function (err) {
     console.error(err);
     window.__HUB_ERROR__ = String(err && err.message || err);
     if (loaderEl) loaderEl.innerHTML = '<span>限定角色加载失败，请刷新重试</span>';
   });
 
-  function start(qwenRoot, whaleRoot) {
+  function start(qwenRoot, whaleRoot, claudeRoot) {
   // ---------- renderer & scene ----------
   var canvas = document.getElementById('stage');
   var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -422,12 +430,14 @@
     quadruped: { x: -1.86, z: 0.24, ry: 0.18, palette: 'ember', focusY: 0.72, markerY: 1.62, ringScale: 1.12 },
     spirit: { x: 1.86, z: 0.02, ry: -0.14, palette: 'aurora', focusY: 1.02, markerY: 2.1, ringScale: 1.05 },
     mech: { x: 3.05, z: 0.06, ry: -0.16, palette: 'graphite', focusY: 0.92, markerY: 2.0, ringScale: 1.0 },
-    qwen: { x: -0.68, z: 0.14, ry: 0.06, palette: 'qwen', focusY: 0.64, markerY: 1.50, ringScale: 0.95, height: 1.30 },
-    dafeiyu: { x: 0.68, z: 0.16, ry: -0.10, palette: 'aurora', focusY: 0.66, markerY: 1.54, ringScale: 0.98, height: 1.34 }
+    qwen: { x: -0.86, z: 0.10, ry: 0.06, palette: 'qwen', focusY: 0.64, markerY: 1.50, ringScale: 0.95, height: 1.30 },
+    claude: { x: 0.00, z: 0.22, ry: 0.00, palette: 'claude', focusY: 0.64, markerY: 1.52, ringScale: 0.95, height: 1.32 },
+    dafeiyu: { x: 0.86, z: 0.12, ry: -0.10, palette: 'aurora', focusY: 0.66, markerY: 1.54, ringScale: 0.98, height: 1.34 }
   };
-  var order = ['humanoid', 'quadruped', 'spirit', 'mech', 'qwen', 'dafeiyu'];
+  var order = ['humanoid', 'quadruped', 'spirit', 'mech', 'qwen', 'claude', 'dafeiyu'];
   var tributes = {
     qwen: { kind: 'qwen', glbRoot: qwenRoot, height: 1.30, envMapIntensity: 0.9 },
+    claude: { kind: 'claude', glbRoot: claudeRoot, height: 1.32, envMapIntensity: 0.9 },
     dafeiyu: { kind: 'dafeiyu', glbRoot: whaleRoot, height: 1.34, tailName: 'part_13', envMapIntensity: 0.9 }
   };
   var library = SA.createLibrary({ THREE: THREE, scene: scene, camera: camera, renderer: renderer, bubbleRoot: document.getElementById('bubbles') });
@@ -506,13 +516,14 @@
     spirit: ['这里的灯光很温柔。', '（金环转了一圈）', '我听见远处的回声。', '光会替我记住这一刻。'],
     mech: ['系统在线，随时可以出发。', '扫描完成：空间状态良好。', 'LED 面板闪了一下。', '能量核心运行正常。'],
     qwen: ['本小姐今日也在营业中，有什么要帮忙的？', '扇子一开，难题退散。', '22 个部件，折扇、流苏都能单独看。', '叫我大小姐就好。'],
-    dafeiyu: ['（鲸尾轻轻摆了摆）', '大肥鱼今天也在摸鱼营业中。', '尾巴是独立部件，摆起来不会崩。', 'DeepSeek 同人二创，记得看授权哦。', '（慢悠悠转了个小圈）']
+    dafeiyu: ['（鲸尾轻轻摆了摆）', '大肥鱼今天也在摸鱼营业中。', '尾巴是独立部件，摆起来不会崩。', 'DeepSeek 同人二创，记得看授权哦。', '（慢悠悠转了个小圈）'],
+    claude: ['暖橙色系，今天也适合慢慢把事做好。', '14 个部件，披肩、头花、袖套都能单独看。', '（提起裙摆行了个小礼）', '不绑骨也不影响我转个圈。', 'Claude 同人二创，商用记得确认授权。']
   };
-  var reactionCursor = { humanoid: 0, quadruped: 0, spirit: 0, mech: 0, qwen: 0, dafeiyu: 0 };
+  var reactionCursor = { humanoid: 0, quadruped: 0, spirit: 0, mech: 0, qwen: 0, claude: 0, dafeiyu: 0 };
 
   function hexCss(num) { var s = num.toString(16); while (s.length < 6) s = '0' + s; return '#' + s; }
 
-  var SHORT_NAMES = { humanoid: '行者', quadruped: '灵兽', spirit: '星灯', mech: '机偶', qwen: '千问', dafeiyu: '大肥鱼' };
+  var SHORT_NAMES = { humanoid: '行者', quadruped: '灵兽', spirit: '星灯', mech: '机偶', qwen: '千问', claude: 'Claude', dafeiyu: '大肥鱼' };
   order.forEach(function (kind, i) {
     var a = SA.archetypes[kind];
     var btn = document.createElement('button');
@@ -574,7 +585,7 @@
     if (detailLink) {
       if (a.detail) {
         detailLink.href = a.detail;
-        detailLink.textContent = active.kind === 'qwen' ? '打开千问分件展示页 ↗' : '打开大肥鱼分件展示页 ↗';
+        detailLink.textContent = active.kind === 'qwen' ? '打开千问分件展示页 ↗' : (active.kind === 'claude' ? '打开 Claude 分件展示页 ↗' : '打开大肥鱼分件展示页 ↗');
         detailLink.style.display = 'inline-flex';
       } else {
         detailLink.style.display = 'none';
@@ -603,7 +614,7 @@
     var aspect = window.innerWidth / Math.max(1, window.innerHeight);
     var mobile = isMobile();
     var L = layout[active.kind];
-    var chibiR = active.kind === 'qwen' ? (mobile ? (aspect < 0.62 ? 5.3 : 4.55) : 3.45) :
+    var chibiR = (active.kind === 'qwen' || active.kind === 'claude') ? (mobile ? (aspect < 0.62 ? 5.3 : 4.55) : 3.45) :
       (active.kind === 'dafeiyu' ? (mobile ? (aspect < 0.62 ? 5.5 : 4.7) : 3.55) :
         (mobile ? (aspect < 0.62 ? 6.4 : 5.6) : 4.85));
     return {
@@ -621,7 +632,7 @@
       camSm.radius = f.radius; camSm.phi = f.phi; camSm.theta = 0;
     } else {
       var aspect = window.innerWidth / Math.max(1, window.innerHeight);
-      camSm.target.set(-0.55, 1.02, 0);
+      camSm.target.set(0, 1.02, 0);
       camSm.radius = aspect < 1.45 ? 10.0 : 9.2; camSm.phi = 0.12; camSm.theta = 0;
     }
   }
@@ -659,7 +670,7 @@
 
   // ---------- camera / pointer rig ----------
   var view = { theta: 0, phi: 0, zoom: 1 };
-  var camSm = { theta: 0, phi: 0.12, radius: 9.2, target: new THREE.Vector3(-0.55, 1.02, 0) };
+  var camSm = { theta: 0, phi: 0.12, radius: 9.2, target: new THREE.Vector3(0, 1.02, 0) };
   var pointers = new Map();
   var dragState = null;
   var pinchState = null;
@@ -888,6 +899,7 @@
     setDebugCam: function (tx, ty, tz, radius, theta, phi) { debugCam = (radius == null) ? null : { tx: tx, ty: ty, tz: tz, radius: radius, theta: theta || 0, phi: phi || 0.04 }; },
     tributes: {
       qwen: actors.qwen.root.userData.tributeInfo,
+      claude: actors.claude.root.userData.tributeInfo,
       dafeiyu: actors.dafeiyu.root.userData.tributeInfo
     }
   };

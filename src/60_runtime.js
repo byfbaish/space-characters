@@ -4,6 +4,7 @@
     spirit: buildSpirit,
     mech: buildMech,
     qwen: buildGlbTribute,
+    claude: buildGlbTribute,
     dafeiyu: buildGlbTribute
   };
 

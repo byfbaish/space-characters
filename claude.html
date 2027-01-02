@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude · Q版 Hunyuan3D 分件展示 — Space Characters</title>
+<meta name="description" content="Claude Q 版 Hunyuan3D 分件模型：精简到 10 万面 / 1K 贴图，保留 14 个独立部件节点，支持点击高亮、部件换色、拆解装配与整模无骨骼演出。">
+<style>
+  :root{
+    --bg:#120d0b; --ink:#f7f1ea; --muted:rgba(247,238,228,.64); --faint:rgba(247,238,228,.38);
+    --accent:#e08a5f; --accent2:#f0c48f; --accent3:#e8a070; --line:rgba(244,214,190,.11);
+    --glass:rgba(21,14,11,.72);
+    --serif:"Noto Serif SC","Songti SC","STSong",Georgia,serif;
+    --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    --mono:"JetBrains Mono","SFMono-Regular",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  #app{position:fixed;inset:0;overflow:hidden}
+  #stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+  #stage.is-dragging{cursor:grabbing}
+  .bg-glow{position:absolute;inset:0;pointer-events:none;z-index:1;
+    background:
+      radial-gradient(ellipse 44% 58% at 60% 44%, rgba(214,124,78,.24) 0%, rgba(214,124,78,.06) 45%, transparent 72%),
+      radial-gradient(ellipse 34% 42% at 30% 80%, rgba(240,180,118,.10) 0%, transparent 72%),
+      radial-gradient(ellipse 40% 40% at 86% 16%, rgba(232,160,120,.12) 0%, transparent 70%),
+      linear-gradient(180deg, rgba(18,10,6,.28) 0%, transparent 24%, transparent 70%, rgba(12,7,4,.82) 100%);
+  }
+  .stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:.75}
+  .panel{position:absolute;z-index:10;left:38px;top:30px;width:310px;pointer-events:none}
+  .panel>*{pointer-events:auto}
+  .brand{display:flex;align-items:center;gap:11px;align-self:flex-start}
+  .brand-mark{width:36px;height:36px;flex:0 0 36px;color:var(--accent);display:grid;place-items:center;border:1px solid rgba(224,138,95,.38);border-radius:50%;background:rgba(224,138,95,.08);box-shadow:0 0 28px rgba(224,138,95,.18)}
+  .brand-mark svg{width:20px;height:20px;display:block}
+  .brand-name{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.24em;color:rgba(238,248,255,.92)}
+  .brand-sub{font-size:10px;letter-spacing:.08em;color:var(--faint);margin-top:3px}
+  .eyebrow{margin:28px 0 0;font-family:var(--mono);font-size:9.5px;letter-spacing:.17em;color:rgba(224,138,95,.88)}
+  h1{margin:11px 0 10px;font-family:var(--serif);font-weight:700;font-size:40px;line-height:1.18;letter-spacing:-.02em;color:#fff7ef;text-wrap:balance}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lede{margin:0;max-width:284px;font-size:12.5px;line-height:1.8;color:var(--muted)}
+  .stats{margin-top:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat{padding:10px 12px 11px;border:1px solid var(--line);border-radius:12px;background:rgba(23,16,12,.64);backdrop-filter:blur(10px)}
+  .stat b{display:block;font-family:var(--mono);font-weight:500;font-size:16px;letter-spacing:.01em;color:#fff7ef}
+  .stat span{display:block;margin-top:4px;font-size:10px;letter-spacing:.06em;color:var(--faint)}
+  .note{margin-top:15px;padding-left:11px;border-left:2px solid rgba(240,180,118,.58);font-size:11px;line-height:1.75;color:rgba(247,238,228,.52)}
+  .chips{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px}
+  .chip{padding:5px 9px;border:1px solid rgba(224,138,95,.22);border-radius:999px;background:rgba(224,138,95,.07);font-size:10.5px;color:rgba(247,238,228,.8);letter-spacing:.03em}
+  .dock{position:absolute;z-index:14;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;width:max-content;max-width:calc(100vw - 24px);padding:6px;border:1px solid var(--line);border-radius:24px;background:rgba(20,13,10,.78);backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(0,0,0,.42)}
+  .dock button{padding:8px 14px;border-radius:999px;font-size:12px;letter-spacing:.04em;color:rgba(247,238,228,.72);transition:background .18s,color .18s,box-shadow .18s;white-space:nowrap}
+  .dock button:hover{background:rgba(255,255,255,.07);color:#fff}
+  .dock button.is-active{background:rgba(224,138,95,.18);color:#fff3e8;box-shadow:inset 0 0 0 1px rgba(224,138,95,.38)}
+  .dock button.is-playing{background:rgba(240,180,118,.22);color:#fff8e8;box-shadow:inset 0 0 0 1px rgba(240,180,118,.5)}
+  .dock .sep{width:1px;height:18px;background:var(--line);margin:0 3px}
+  .range-wrap{display:flex;align-items:center;gap:7px;padding:0 8px 0 4px;font-size:11px;color:rgba(247,238,228,.62);letter-spacing:.04em}
+  .range-wrap input[type=range]{-webkit-appearance:none;appearance:none;width:108px;height:3px;border-radius:99px;background:rgba(240,205,178,.2);outline:none;cursor:pointer}
+  .range-wrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);border:2px solid #160d09;box-shadow:0 0 12px rgba(224,138,95,.55)}
+  .range-wrap input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:var(--accent);border:2px solid #160d09}
+  .range-wrap output{font-family:var(--mono);font-size:10.5px;color:rgba(240,205,178,.86);min-width:32px;text-align:right}
+  .hint{position:absolute;z-index:11;left:50%;bottom:82px;transform:translateX(-50%);font-size:10.5px;letter-spacing:.08em;color:rgba(247,238,228,.36);white-space:nowrap;pointer-events:none}
+  .back{position:absolute;z-index:13;right:28px;top:26px;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(21,14,11,.62);font-size:11.5px;color:rgba(247,238,228,.72);backdrop-filter:blur(10px);transition:border-color .2s,color .2s}
+  .back:hover{border-color:rgba(224,138,95,.42);color:#fff}
+  .parts-panel{position:absolute;z-index:12;right:28px;top:82px;width:212px;max-height:calc(100vh - 178px);display:flex;flex-direction:column;gap:10px;padding:13px 11px 12px;border:1px solid var(--line);border-radius:18px;background:var(--glass);backdrop-filter:blur(14px);box-shadow:0 16px 44px rgba(0,0,0,.28)}
+  .parts-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:0 3px}
+  .parts-title{font-family:var(--mono);font-size:10px;letter-spacing:.15em;color:rgba(224,138,95,.9)}
+  .parts-sub{margin-top:4px;font-size:9.5px;line-height:1.5;color:var(--faint)}
+  .parts-count{font-family:var(--mono);font-size:10px;color:rgba(247,238,228,.6);padding:2px 6px;border:1px solid var(--line);border-radius:999px}
+  .panel-close{display:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);font-size:14px;line-height:1;color:var(--muted)}
+  .part-list{flex:0 1 auto;min-height:96px;max-height:min(45vh, 420px);overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding-right:2px;scrollbar-width:thin;scrollbar-color:rgba(224,138,95,.3) transparent}
+  .part-list::-webkit-scrollbar{width:4px}
+  .part-list::-webkit-scrollbar-thumb{background:rgba(224,138,95,.28);border-radius:99px}
+  .part-btn{display:flex;align-items:center;gap:7px;width:100%;padding:6px 7px;border-radius:9px;text-align:left;font-size:11px;line-height:1.2;color:rgba(247,238,228,.76);transition:background .16s,color .16s,box-shadow .16s}
+  .part-btn:hover{background:rgba(224,138,95,.09);color:#fff}
+  .part-btn.is-active{background:rgba(224,138,95,.16);color:#fff7ef;box-shadow:inset 0 0 0 1px rgba(224,138,95,.34)}
+  .part-btn.is-hidden{opacity:.42}
+  .part-btn .pid{font-family:var(--mono);font-size:9px;color:rgba(224,138,95,.62);flex:0 0 19px}
+  .part-btn .pname{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .part-btn .ptri{font-family:var(--mono);font-size:9px;color:rgba(247,238,228,.38);flex:0 0 auto}
+  .inspector{border-top:1px solid var(--line);padding-top:10px;flex:0 0 auto}
+  .insp-empty{padding:2px 3px 3px;font-size:10.5px;line-height:1.7;color:rgba(247,238,228,.45)}
+  .insp-body{display:none}
+  .insp-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:0 2px}
+  .insp-name{font-size:13px;font-weight:600;color:#fff7ef;letter-spacing:.02em}
+  .insp-id{font-family:var(--mono);font-size:9.5px;color:rgba(224,138,95,.72)}
+  .insp-desc{margin:6px 2px 0;font-size:10.5px;line-height:1.65;color:rgba(247,238,228,.55)}
+  .swatch-label{margin:9px 2px 5px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:rgba(247,238,228,.38)}
+  .swatches{display:flex;flex-wrap:wrap;gap:6px;padding:0 2px}
+  .swatch{width:19px;height:19px;border-radius:50%;border:2px solid rgba(20,13,10,.9);box-shadow:0 0 0 1px rgba(244,214,190,.2);transition:transform .14s,box-shadow .14s}
+  .swatch:hover{transform:scale(1.12)}
+  .swatch.is-active{box-shadow:0 0 0 2px var(--accent),0 0 14px rgba(224,138,95,.45)}
+  .insp-actions{display:flex;gap:6px;margin-top:10px;padding:0 2px}
+  .mini-btn{flex:1 1 0;padding:6px 4px;border:1px solid var(--line);border-radius:8px;font-size:10px;letter-spacing:.03em;color:rgba(247,238,228,.68);transition:background .16s,color .16s,border-color .16s}
+  .mini-btn:hover{background:rgba(224,138,95,.1);border-color:rgba(224,138,95,.35);color:#fff}
+  .only-mobile{display:none}
+  .mobile-bar{display:none}
+  #loader{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:radial-gradient(ellipse at 55% 45%,#2c1a11 0%,#120d0b 67%);transition:opacity .5s ease}
+  #loader.done{opacity:0;pointer-events:none}
+  .load-box{text-align:center}
+  .load-ring{width:46px;height:46px;margin:0 auto 18px;border-radius:50%;border:2px solid rgba(224,138,95,.18);border-top-color:var(--accent);animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .load-title{font-family:var(--serif);font-size:17px;letter-spacing:.06em;color:#fff7ef}
+  .load-sub{margin-top:8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--faint)}
+  @media (max-width:900px){
+    .panel{left:16px;top:16px;width:calc(100vw - 112px)}
+    .brand{gap:8px}
+    .brand-mark{width:30px;height:30px;flex:0 0 30px}
+    .brand-mark svg{width:16px;height:16px}
+    .brand-name{font-size:10px;letter-spacing:.16em}
+    .brand-sub{font-size:8.5px;letter-spacing:.03em}
+    .eyebrow{margin-top:14px;font-size:8.5px;letter-spacing:.1em}
+    h1{font-size:27px;margin:7px 0 0}
+    .lede,.stats,.note,.chips{display:none}
+    .back{right:12px;top:16px;padding:6px 9px;font-size:10.5px}
+    .dock{bottom:14px;border-radius:22px;gap:3px;padding:5px}
+    .dock button{padding:7px 10px;font-size:11px}
+    .dock .sep{display:none}
+    .dock .only-mobile{display:inline-flex}
+    .dock .only-desktop{display:none}
+    .range-wrap{padding:0 5px 0 2px;gap:5px}
+    .range-wrap input[type=range]{width:74px}
+    .hint{display:none}
+    .mobile-bar{position:absolute;z-index:12;left:12px;right:12px;bottom:82px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:14px;background:rgba(20,13,10,.78);backdrop-filter:blur(12px);font-size:10.5px;color:rgba(247,238,228,.64)}
+    .mobile-bar .swatches{display:none;flex-wrap:nowrap;gap:5px;padding:0}
+    body.has-selection .mobile-bar .swatches{display:flex}
+    .mobile-bar .swatch{width:17px;height:17px;flex:0 0 17px}
+    .mobile-bar .mb-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
+    .parts-panel{display:none}
+    .parts-panel.is-open{display:flex;left:12px;right:12px;top:auto;bottom:126px;width:auto;max-height:56vh;z-index:16}
+    .parts-panel.is-open .panel-close{display:inline-grid;place-items:center}
+    .part-list{display:grid;grid-template-columns:1fr 1fr;gap:4px;min-height:0}
+    .part-btn .ptri{display:none}
+    .inspector{margin-top:0}
+    .insp-desc{display:none}
+  }
+  @media (max-height:720px) and (min-width:901px){
+    .panel{top:22px}
+    .eyebrow{margin-top:18px}
+    h1{font-size:34px;margin:8px 0}
+    .lede{font-size:11.5px;line-height:1.65}
+    .stats{margin-top:14px}
+    .chips,.note{margin-top:10px}
+    .note{font-size:10px;line-height:1.6}
+    .parts-panel{top:76px;max-height:calc(100vh - 160px)}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="stage"></canvas>
+  <div class="bg-glow"></div>
+  <canvas class="stars" id="stars"></canvas>
+
+  <aside class="panel">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l2.3 5.6L20 10l-4.2 4.4L17 20l-5-2.8L7 20l1.2-5.6L4 10l5.7-1.4L12 3z"/></svg>
+      </span>
+      <div>
+        <div class="brand-name">SPACE CHARACTERS</div>
+        <div class="brand-sub">Hunyuan3D 分件资产 · 14 部件交互展示</div>
+      </div>
+    </div>
+    <p class="eyebrow">CLAUDE · HUNYUAN3D · 14 PARTS</p>
+    <h1>Claude <em>· Q版</em></h1>
+    <p class="lede">Claude Q 版由混元 3D 组件拆分模型整理而来。保留 14 个独立部件节点：点击模型或右侧列表可高亮、换色、隐藏，也可以把部件一键拆开再装配回去。无骨骼整模演出仍在：整模呼吸、弹跳、转圈与行礼。</p>
+    <div class="stats">
+      <div class="stat"><b id="stTri">100,000</b><span>三角面 / TRIANGLES</span></div>
+      <div class="stat"><b id="stObj">14</b><span>独立部件 / PARTS</span></div>
+      <div class="stat"><b>6.71 MB</b><span>GLB 网页体积</span></div>
+      <div class="stat"><b>3 × 1K</b><span>PBR 贴图 / TEXTURES</span></div>
+    </div>
+    <div class="chips">
+      <span class="chip">14 独立部件</span>
+      <span class="chip">198.6 万面 → 10.0 万面</span>
+      <span class="chip">1K BaseColor · MR · Normal</span>
+      <span class="chip">点击高亮 · 部件换色</span>
+      <span class="chip">整模演出 · 呼吸待机</span>
+      <span class="chip">拆解 / 装配</span>
+      <span class="chip">非官方二创</span>
+    </div>
+    <p class="note">节点为 part_0 … part_13。已把原混在 part_1 的皮肤组拆为头·脸（part_12）、双手（part_13）与身体皮肤（part_1），并把原混在 part_6 的腰侧飘带拆为 part_11，头花飘带保留在 part_6。本版仍不绑骨、不做蒙皮变形，只做部件级拆解/换色与整模刚体演出。商用需自行确认二创授权。</p>
+  </aside>
+
+  <a class="back" href="index.html">← 返回 Space Actors</a>
+
+  <aside class="parts-panel" id="partsPanel" aria-label="部件列表与检查器">
+    <div class="parts-head">
+      <div>
+        <div class="parts-title">PARTS / 部件</div>
+        <div class="parts-sub">点击列表或直接点模型</div>
+      </div>
+      <span class="parts-count">14</span>
+      <button class="panel-close" id="panelClose" aria-label="关闭部件面板">×</button>
+    </div>
+    <div class="part-list" id="partList"></div>
+    <div class="inspector">
+      <div class="insp-empty" id="inspEmpty">未选中部件。点击模型或上方列表，可查看名称、面数并进行高亮、换色与隐藏。</div>
+      <div class="insp-body" id="inspBody">
+        <div class="insp-head"><span class="insp-name" id="inspName">—</span><span class="insp-id" id="inspId">part_0</span></div>
+        <p class="insp-desc" id="inspDesc"></p>
+        <div class="swatch-label">TINT / 换色</div>
+        <div class="swatches" id="swatches"></div>
+        <div class="insp-actions">
+          <button class="mini-btn" id="btnHide">隐藏所选</button>
+          <button class="mini-btn" id="btnResetTint">复原原色</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="mobile-bar" id="mobileBar">
+    <span class="mb-name" id="mobileSel">点击部件查看 · 或点底栏「部件」</span>
+    <div class="swatches" id="mobileSwatches"></div>
+  </div>
+
+  <div class="hint">拖动旋转 · 滚轮 / 双指缩放 · 点击部件高亮换色 · 底栏拆解 / 演出 · 双击复位</div>
+  <div class="dock" role="toolbar" aria-label="视图、部件与拆解控制">
+    <button data-view="front">正面</button>
+    <button data-view="three" class="is-active">3/4</button>
+    <button data-view="side">侧面</button>
+    <button data-view="back">背面</button>
+    <span class="sep"></span>
+    <button id="btnRotate" class="is-active">自动旋转</button>
+    <span class="sep only-desktop"></span>
+    <button id="btnIdle" class="only-desktop is-active" title="呼吸与摆身待机">待机</button>
+    <button data-act="hop" class="only-desktop">弹跳</button>
+    <button data-act="spin" class="only-desktop">转圈</button>
+    <button data-act="bow" class="only-desktop">行礼</button>
+    <span class="sep"></span>
+    <button id="btnExplode">拆解</button>
+    <label class="range-wrap" title="拖拽查看拆解 / 装配程度">
+      <input type="range" id="explodeRange" min="0" max="100" step="1" value="0" aria-label="拆解程度">
+      <output id="explodeVal">0%</output>
+    </label>
+    <button id="btnParts" class="only-mobile">部件</button>
+  </div>
+
+  <div id="loader">
+    <div class="load-box">
+      <div class="load-ring"></div>
+      <div class="load-title">正在载入 Claude 的 14 个部件</div>
+      <div class="load-sub" id="loadSub">LOADING claude_chibi_parts.glb</div>
+    </div>
+  </div>
+</div>
+
+<script>window.addEventListener("error",function(e){window.__CLAUDE_ERROR__=(e.message||"error")+" @ "+(e.filename||"")+":"+(e.lineno||0);});window.addEventListener("unhandledrejection",function(e){window.__CLAUDE_ERROR__=String(e.reason&&e.reason.message||e.reason);});</script>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
+
+const canvas = document.getElementById('stage');
+const loaderEl = document.getElementById('loader');
+const loadSub = document.getElementById('loadSub');
+
+// ---------- starfield backdrop (decorative DOM canvas)
+(function stars(){
+  const c = document.getElementById('stars');
+  const ctx = c.getContext('2d');
+  function draw(){
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+    c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    let seed = 20261231;
+    const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+    for (let i = 0; i < 170; i++){
+      const x = rnd() * innerWidth, y = rnd() * innerHeight * .95;
+      const r = rnd() * 1.2 + .25, a = rnd() * .5 + .12;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${240 + Math.floor(rnd()*15)},${214 + Math.floor(rnd()*30)},${178 + Math.floor(rnd()*50)},${a})`; ctx.fill();
+    }
+  }
+  draw(); addEventListener('resize', draw);
+})();
+
+// ---------- renderer
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.setSize(innerWidth, innerHeight, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.05, 50);
+
+// ---------- procedural studio environment (warm / cool reflections)
+function makeEnv(){
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, '#24160f'); g.addColorStop(.42, '#3d2417'); g.addColorStop(.55, '#6b432e'); g.addColorStop(.7, '#1f1510'); g.addColorStop(1, '#0e0907');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 512);
+  function blob(x, y, rx, ry, color, alpha){
+    ctx.save(); ctx.translate(x, y); ctx.scale(rx / 100, ry / 100);
+    const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, 100);
+    rg.addColorStop(0, color); rg.addColorStop(.45, color); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = alpha; ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, 100, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+  blob(760, 140, 220, 150, '#ffe6c4', .95);
+  blob(190, 160, 190, 150, '#e8a878', .8);
+  blob(500, 70, 260, 90, '#f3d5b5', .6);
+  blob(560, 250, 80, 100, '#ffb37a', .8);
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const env = pmrem.fromEquirectangular(tex).texture;
+  tex.dispose(); pmrem.dispose();
+  return env;
+}
+scene.environment = makeEnv();
+
+// ---------- lights
+scene.add(new THREE.HemisphereLight(0xfff3e6, 0x4a2f25, 1.55));
+scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+const key = new THREE.DirectionalLight(0xfff3e2, 2.45);
+key.position.set(-2.6, 3.6, 3.4);
+key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+key.shadow.camera.left = -1.6; key.shadow.camera.right = 1.6; key.shadow.camera.top = 2.2; key.shadow.camera.bottom = -0.4;
+key.shadow.bias = -0.0005; key.shadow.radius = 4;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xffc9a8, 1.2); fill.position.set(3.2, 1.8, 2.4); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffb58a, 2.2); rim.position.set(1.4, 2.8, -3.0); scene.add(rim);
+const rim2 = new THREE.DirectionalLight(0xffe0c0, 1.0); rim2.position.set(-2.6, 1.8, -2.6); scene.add(rim2);
+
+// soft shadow catcher disc + glow ring
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(1.05, 64),
+  new THREE.MeshBasicMaterial({ color: 0x0a0c1a, transparent: true, opacity: .55, depthWrite: false })
+);
+ground.rotation.x = -Math.PI / 2; ground.position.y = 0.002; scene.add(ground);
+const ring = new THREE.Mesh(
+  new THREE.RingGeometry(0.66, 0.69, 96),
+  new THREE.MeshBasicMaterial({ color: 0xe08a5f, transparent: true, opacity: .38, side: THREE.DoubleSide, depthWrite: false })
+);
+ring.rotation.x = -Math.PI / 2; ring.position.y = 0.004; scene.add(ring);
+
+// ---------- camera orbit state
+const TARGET = new THREE.Vector3(0, 0.72, 0);
+const state = {
+  yaw: 0.62, pitch: 0.10, dist: 3.75, targetYaw: 0.62, targetPitch: 0.10, targetDist: 3.75,
+  autoRotate: true, dragging: false, lastX: 0, lastY: 0, pinch: 0,
+  model: null, actor: null, parts: [], partById: {},
+  selectedId: null, explode: 0, explodeTarget: 0,
+  downX: 0, downY: 0, downT: 0, moved: false,
+  entrance: { t: 0, dur: 1.1 }, pulseT: 0, pulseDur: 0.85,
+  ready: false, readyAt: 0, idleOn: true, action: null
+};
+const BREATH = { scale: 0.006, y: 0.010, period: 3.6, ramp: 1.2 };
+const ACTION_DUR = { hop: 0.78, spin: 0.95, bow: 1.15 };
+const VIEWS = {
+  front: { yaw: 0, pitch: 0.05, dist: 3.95 },
+  three: { yaw: 0.62, pitch: 0.10, dist: 3.80 },
+  side:  { yaw: 1.50, pitch: 0.05, dist: 3.95 },
+  back:  { yaw: 3.12, pitch: 0.08, dist: 3.95 },
+};
+const ROT_SPEED = 0.18;
+
+function setView(name){
+  const v = VIEWS[name]; if (!v) return;
+  let y = v.yaw;
+  while (y - state.targetYaw > Math.PI) y -= Math.PI * 2;
+  while (y - state.targetYaw < -Math.PI) y += Math.PI * 2;
+  state.targetYaw = y; state.targetPitch = v.pitch; state.targetDist = v.dist;
+  document.querySelectorAll('.dock [data-view]').forEach(b => b.classList.toggle('is-active', b.dataset.view === name));
+}
+
+function applyCamera(){
+  const cy = Math.cos(state.pitch), sy = Math.sin(state.pitch);
+  const aspect = innerWidth / Math.max(1, innerHeight);
+  let fit = aspect < 0.85 ? Math.min(1.6, 0.85 / aspect) : 1;
+  const pull = aspect < 0.85 ? 0.0 : 0.50;
+  fit *= 1 + pull * state.explode;
+  const d = state.dist * fit;
+  const ty = TARGET.y + 0.56 * state.explode;
+  camera.position.set(
+    TARGET.x + Math.sin(state.yaw) * cy * d,
+    ty + sy * d,
+    TARGET.z + Math.cos(state.yaw) * cy * d
+  );
+  camera.lookAt(TARGET.x, ty, TARGET.z);
+}
+
+// ---------- semantic metadata for the 22 split nodes (glTF Y-up: +X right, +Y up, +Z front)
+const PART_ORDER = [
+  'part_0','part_1','part_2','part_3','part_4','part_5','part_6','part_7','part_8','part_9','part_10','part_11','part_12','part_13'
+];
+const PART_META = {
+  part_0:  { name: '右臂蕾丝袖套', desc: '画面右侧前臂的系带蕾丝袖套，独立节点。', dir: [ 0.30, -0.02,  0.08] },
+  part_1:  { name: '身体皮肤',     desc: '躯干、手臂与腿部皮肤（大部分位于洋装内侧，拆解时可见）；头·脸与双手已拆到 part_12 / part_13。', dir: [ 0.00,  0.00,  0.00] },
+  part_2:  { name: '鞋（右）',     desc: '画面右侧的白色高跟系带短靴。', dir: [ 0.16, -0.32,  0.02] },
+  part_3:  { name: '鞋（左）',     desc: '画面左侧的白色高跟系带短靴。', dir: [-0.16, -0.32,  0.02] },
+  part_4:  { name: '内搭衬衣',     desc: '领口与肩背处的内搭衬衣层，大部分被披肩与胸饰遮住，高亮或隐藏时可见。', dir: [ 0.00,  0.02,  0.06] },
+  part_5:  { name: '头发',         desc: '长卷发主体，含刘海与双侧长发束（801 个连通壳体）。', dir: [ 0.00,  0.00,  0.00] },
+  part_6:  { name: '头花飘带',     desc: '画面右侧发饰花下垂的黑色蝴蝶结与双色飘带；腰侧飘带已拆到 part_11。', dir: [ 0.22,  0.14, -0.06] },
+  part_7:  { name: '头花',         desc: '画面右侧的暖橙向日葵发饰。', dir: [ 0.28,  0.18,  0.04] },
+  part_8:  { name: '胸前荷叶边',   desc: '领口正中黑底白边荷叶边胸饰，覆在披肩内侧。', dir: [ 0.00,  0.02,  0.26] },
+  part_9:  { name: '肩部披肩',     desc: '浅色带橙色花纹的短披肩，覆盖双肩。', dir: [ 0.00,  0.10,  0.02] },
+  part_10: { name: '连衣裙主体',   desc: '洋装主体：束腰上衣、双袖、多层裙摆与腰间系带（1,287 个连通壳体，承担最大面积）。', dir: [ 0.00,  0.00,  0.00] },
+  part_11: { name: '左侧腰饰飘带', desc: '画面左侧腰际垂下的折叠飘带；原混在 part_6，已单独拆出（6 个连通壳体）。', dir: [-0.18, -0.04,  0.26] },
+  part_12: { name: '头·脸',       desc: '头部皮肤：脸、耳与颈部；自原 part_1 皮肤组拆出（49 个连通壳体）。', dir: [ 0.00,  0.00,  0.00] },
+  part_13: { name: '双手',         desc: '左右双手网格；自原 part_1 皮肤组拆出（52 个连通壳体）。', dir: [ 0.00, -0.04,  0.26] },
+};
+const PALETTE = [
+  { name: '原色', hex: 0xffffff },
+  { name: '暖橙', hex: 0xff9a66 },
+  { name: '奶油', hex: 0xffe2c4 },
+  { name: '赤陶', hex: 0xd96b4a },
+  { name: '玫瑰粉', hex: 0xff8fa3 },
+  { name: '琥珀', hex: 0xffc978 },
+  { name: '青瓷', hex: 0x7fc9c2 },
+];
+
+// ---------- UI: part list, palette, inspector
+const partListEl = document.getElementById('partList');
+const swatchesEl = document.getElementById('swatches');
+const mobileSwatchesEl = document.getElementById('mobileSwatches');
+const inspEmpty = document.getElementById('inspEmpty');
+const inspBody = document.getElementById('inspBody');
+const inspName = document.getElementById('inspName');
+const inspId = document.getElementById('inspId');
+const inspDesc = document.getElementById('inspDesc');
+const btnHide = document.getElementById('btnHide');
+const btnResetTint = document.getElementById('btnResetTint');
+
+function makeSwatchButtons(container){
+  container.innerHTML = '';
+  PALETTE.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'swatch';
+    b.dataset.color = '#' + p.hex.toString(16).padStart(6, '0');
+    b.dataset.name = p.name;
+    b.title = p.name;
+    b.setAttribute('aria-label', '换色：' + p.name);
+    b.style.background = b.dataset.color;
+    container.appendChild(b);
+  });
+}
+makeSwatchButtons(swatchesEl);
+makeSwatchButtons(mobileSwatchesEl);
+
+function buildPartList(){
+  partListEl.innerHTML = '';
+  PART_ORDER.forEach((id, i) => {
+    const meta = PART_META[id];
+    const b = document.createElement('button');
+    b.className = 'part-btn';
+    b.dataset.part = id;
+    b.innerHTML = `<span class="pid">${String(i).padStart(2, '0')}</span><span class="pname">${meta.name}</span><span class="ptri">—</span>`;
+    b.addEventListener('click', () => {
+      const mesh = state.partById[id];
+      if (mesh && !mesh.visible) mesh.visible = true;
+      selectPart(id);
+    });
+    partListEl.appendChild(b);
+  });
+}
+buildPartList();
+
+function syncSwatches(){
+  document.querySelectorAll('.swatch').forEach(b => {
+    const mesh = state.selectedId ? state.partById[state.selectedId] : null;
+    const current = mesh ? (mesh.userData.tint || '#ffffff') : null;
+    b.classList.toggle('is-active', !!mesh && b.dataset.color.toLowerCase() === current.toLowerCase());
+  });
+}
+
+function updateSelectionUI(){
+  const id = state.selectedId;
+  const mesh = id ? state.partById[id] : null;
+  document.body.classList.toggle('has-selection', !!mesh);
+  document.querySelectorAll('.part-btn').forEach(b => {
+    const m = state.partById[b.dataset.part];
+    b.classList.toggle('is-active', b.dataset.part === id);
+    b.classList.toggle('is-hidden', !!m && !m.visible);
+  });
+  if (mesh){
+    const meta = PART_META[id];
+    inspEmpty.style.display = 'none';
+    inspBody.style.display = 'block';
+    inspName.textContent = meta.name + (mesh.visible ? '' : '（已隐藏）');
+    inspId.textContent = id;
+    inspDesc.textContent = meta.desc;
+    btnHide.textContent = mesh.visible ? '隐藏所选' : '显示所选';
+    document.getElementById('mobileSel').textContent = meta.name + (mesh.visible ? '' : '（已隐藏）');
+  } else {
+    inspEmpty.style.display = 'block';
+    inspBody.style.display = 'none';
+    document.getElementById('mobileSel').textContent = '点击部件查看 · 或点底栏「部件」';
+  }
+  syncSwatches();
+}
+
+function selectPart(id){
+  if (id && !state.partById[id]) id = null;
+  state.selectedId = id || null;
+  updateSelectionUI();
+  applyHighlight();
+}
+
+function applyHighlight(){
+  state.parts.forEach(mesh => {
+    if (!mesh.material) return;
+    const on = mesh.visible && mesh.name === state.selectedId;
+    mesh.material.emissive.setHex(on ? 0xe08a5f : 0x000000);
+    mesh.material.emissiveIntensity = on ? 0.42 : 0;
+  });
+}
+
+function applyTint(hex){
+  const mesh = state.selectedId ? state.partById[state.selectedId] : null;
+  if (!mesh || !mesh.material) return;
+  mesh.userData.tint = hex;
+  mesh.material.color.set(hex);
+  mesh.material.needsUpdate = true;
+  syncSwatches();
+}
+
+document.addEventListener('click', e => {
+  const sw = e.target.closest && e.target.closest('.swatch');
+  if (sw) applyTint(sw.dataset.color);
+});
+
+btnHide.addEventListener('click', () => {
+  const mesh = state.selectedId ? state.partById[state.selectedId] : null;
+  if (!mesh) return;
+  mesh.visible = !mesh.visible;
+  updateSelectionUI();
+  applyHighlight();
+});
+btnResetTint.addEventListener('click', () => {
+  const mesh = state.selectedId ? state.partById[state.selectedId] : null;
+  if (!mesh) return;
+  if (!mesh.visible) mesh.visible = true;
+  applyTint('#ffffff');
+  updateSelectionUI();
+  applyHighlight();
+});
+document.getElementById('panelClose').addEventListener('click', () => {
+  document.getElementById('partsPanel').classList.remove('is-open');
+  document.getElementById('btnParts').classList.remove('is-active');
+});
+
+// ---------- explode control
+const btnExplode = document.getElementById('btnExplode');
+const explodeRange = document.getElementById('explodeRange');
+const explodeVal = document.getElementById('explodeVal');
+
+function setExplode(value, snap){
+  const v = Math.max(0, Math.min(1, value));
+  state.explodeTarget = v;
+  if (snap) {
+    state.explode = v;
+    applyPartPositions();
+  }
+  explodeRange.value = String(Math.round(v * 100));
+  explodeVal.textContent = Math.round(v * 100) + '%';
+  btnExplode.classList.toggle('is-active', v > 0.5);
+}
+function applyPartPositions(){
+  state.parts.forEach(mesh => {
+    const dir = mesh.userData.explodeDir;
+    const rest = mesh.userData.restPos;
+    if (!dir || !rest) return;
+    mesh.position.set(
+      rest.x + dir.x * state.explode,
+      rest.y + dir.y * state.explode,
+      rest.z + dir.z * state.explode
+    );
+  });
+}
+btnExplode.addEventListener('click', () => setExplode(state.explodeTarget > 0.5 ? 0 : 1, false));
+explodeRange.addEventListener('input', () => setExplode(Number(explodeRange.value) / 100, false));
+
+// mobile parts panel toggle
+const btnParts = document.getElementById('btnParts');
+btnParts.addEventListener('click', () => {
+  const open = document.getElementById('partsPanel').classList.toggle('is-open');
+  btnParts.classList.toggle('is-active', open);
+});
+
+// ---------- whole-model rigid performance (no skeleton / skinning)
+const easeOutCubic = u => 1 - Math.pow(1 - u, 3);
+const easeOutBack = u => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); };
+const easeInOutCubic = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+
+const btnIdle = document.getElementById('btnIdle');
+btnIdle.addEventListener('click', () => {
+  state.idleOn = !state.idleOn;
+  btnIdle.classList.toggle('is-active', state.idleOn);
+});
+const actionBtns = document.querySelectorAll('.dock [data-act]');
+function highlightAction(name){
+  actionBtns.forEach(b => b.classList.toggle('is-playing', b.dataset.act === name));
+}
+function playAction(name){
+  if (!state.actor || !ACTION_DUR[name]) return;
+  state.action = { name, t: 0, dur: ACTION_DUR[name] };
+  state.pulseT = 0;
+  highlightAction(name);
+}
+window.__CLAUDE_PLAY__ = playAction;
+actionBtns.forEach(b => b.addEventListener('click', () => playAction(b.dataset.act)));
+
+// ---------- orbit / pinch / click select
+const raycaster = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+function pickPart(clientX, clientY){
+  if (!state.parts.length) return null;
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  const visible = state.parts.filter(m => m.visible);
+  const hits = raycaster.intersectObjects(visible, false);
+  if (!hits.length) return null;
+  let o = hits[0].object;
+  while (o && !state.partById[o.name]) o = o.parent;
+  return o && state.partById[o.name] ? o : null;
+}
+
+canvas.addEventListener('pointerdown', e => {
+  state.dragging = true; state.lastX = e.clientX; state.lastY = e.clientY;
+  state.downX = e.clientX; state.downY = e.clientY; state.downT = performance.now(); state.moved = false;
+  canvas.classList.add('is-dragging'); canvas.setPointerCapture(e.pointerId);
+  document.querySelectorAll('.dock [data-view]').forEach(b => b.classList.remove('is-active'));
+});
+canvas.addEventListener('pointermove', e => {
+  if (!state.dragging) return;
+  const dx = e.clientX - state.lastX, dy = e.clientY - state.lastY;
+  state.lastX = e.clientX; state.lastY = e.clientY;
+  if (Math.hypot(e.clientX - state.downX, e.clientY - state.downY) > 5) state.moved = true;
+  state.targetYaw -= dx * 0.0085;
+  state.targetPitch = Math.max(-0.28, Math.min(0.55, state.targetPitch + dy * 0.0055));
+});
+function endDrag(e){
+  const wasDragging = state.dragging;
+  state.dragging = false; canvas.classList.remove('is-dragging');
+  if (wasDragging && e.type === 'pointerup' && !state.moved && performance.now() - state.downT < 500){
+    const hit = pickPart(e.clientX, e.clientY);
+    if (hit) {
+      selectPart(hit.name);
+      if (innerWidth <= 900) {
+        document.getElementById('mobileSel').textContent = PART_META[hit.name].name;
+      }
+    } else if (state.selectedId) {
+      selectPart(null);
+    }
+  }
+}
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  state.targetDist = Math.max(1.35, Math.min(6.2, state.targetDist * (1 + Math.sign(e.deltaY) * 0.09)));
+}, { passive: false });
+canvas.addEventListener('dblclick', () => { selectPart(null); state.action = null; highlightAction(null); setView('front'); });
+// touch pinch
+canvas.addEventListener('touchstart', e => {
+  if (e.touches.length === 2){
+    state.pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    state.dragging = false;
+  }
+}, { passive: true });
+canvas.addEventListener('touchmove', e => {
+  if (e.touches.length === 2){
+    e.preventDefault();
+    const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    if (state.pinch > 0) state.targetDist = Math.max(1.35, Math.min(6.2, state.targetDist * (state.pinch / d)));
+    state.pinch = d;
+  }
+}, { passive: false });
+canvas.addEventListener('touchend', () => { state.pinch = 0; });
+
+document.querySelectorAll('.dock [data-view]').forEach(b => {
+  b.addEventListener('click', () => setView(b.dataset.view));
+});
+const btnRotate = document.getElementById('btnRotate');
+btnRotate.addEventListener('click', () => {
+  state.autoRotate = !state.autoRotate;
+  btnRotate.classList.toggle('is-active', state.autoRotate);
+});
+
+// ---------- load optimized split GLB
+window.__CLAUDE_READY__ = false;
+new GLTFLoader().load('assets/claude-chibi-parts/claude_chibi_parts.glb', gltf => {
+  const modelRoot = gltf.scene;
+  const box = new THREE.Box3().setFromObject(modelRoot);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  const s = 1.48 / size.y;
+  modelRoot.scale.setScalar(s);
+  modelRoot.position.set(-center.x * s, -box.min.y * s, -center.z * s);
+
+  const parts = [];
+  let trisTotal = 0;
+  modelRoot.traverse(o => {
+    if (!o.isMesh) return;
+    const id = o.name;
+    if (!PART_META[id]) return;
+    o.castShadow = true; o.receiveShadow = true;
+    if (o.material) {
+      o.material = o.material.clone();
+      o.material.side = THREE.DoubleSide;
+      o.material.emissive = new THREE.Color(0x000000);
+      o.material.emissiveIntensity = 0;
+      o.material.needsUpdate = true;
+    }
+    const g = o.geometry;
+    const tris = Math.round((g.index ? g.index.count : g.attributes.position.count) / 3);
+    trisTotal += tris;
+    o.userData.restPos = o.position.clone();
+    o.userData.restQuat = o.quaternion.clone();
+    const d = PART_META[id].dir;
+    o.userData.explodeDir = new THREE.Vector3(d[0], d[1], d[2]);
+    o.userData.tint = '#ffffff';
+    o.userData.tris = tris;
+    parts.push(o);
+    state.partById[id] = o;
+    const btn = partListEl.querySelector(`[data-part="${id}"] .ptri`);
+    if (btn) btn.textContent = tris.toLocaleString('en-US');
+  });
+  parts.sort((a, b) => PART_ORDER.indexOf(a.name) - PART_ORDER.indexOf(b.name));
+  state.parts = parts;
+
+  const actor = new THREE.Group();
+  actor.add(modelRoot);
+  scene.add(actor);
+  state.model = modelRoot;
+  state.actor = actor;
+
+  document.getElementById('stTri').textContent = trisTotal.toLocaleString('en-US');
+  document.getElementById('stObj').textContent = String(parts.length);
+  state.entrance = { t: 0, dur: 1.1 };
+  state.pulseT = 0;
+  state.readyAt = performance.now() / 1000;
+  updateSelectionUI();
+  applyHighlight();
+  applyPartPositions();
+  loaderEl.classList.add('done');
+  state.ready = true;
+  window.__CLAUDE_READY__ = true;
+}, xhr => {
+  if (xhr.total) loadSub.textContent = 'LOADING claude_chibi_parts.glb · ' + Math.round(xhr.loaded / xhr.total * 100) + '%';
+}, err => {
+  console.error(err);
+  loadSub.textContent = '模型加载失败，请刷新重试';
+  window.__CLAUDE_ERROR__ = String(err && err.message || err);
+});
+
+// debug hooks for smoke / interaction tests
+window.__CLAUDE_STATE__ = () => ({
+  ready: state.ready,
+  parts: state.parts.length,
+  tris: state.parts.reduce((n, m) => n + (m.userData.tris || 0), 0),
+  selected: state.selectedId,
+  explode: +state.explode.toFixed(3),
+  explodeTarget: +state.explodeTarget.toFixed(3),
+  tints: Object.fromEntries(state.parts.map(m => [m.name, m.userData.tint || '#ffffff'])),
+  visible: Object.fromEntries(state.parts.map(m => [m.name, m.visible])),
+  highlighted: state.parts.filter(m => m.material && m.material.emissiveIntensity > 0).map(m => m.name),
+  idle: state.idleOn,
+  action: state.action ? state.action.name : 'idle',
+  actorScale: state.actor ? +state.actor.scale.x.toFixed(5) : 1
+});
+window.__CLAUDE_SELECT__ = id => { selectPart(id); return window.__CLAUDE_STATE__(); };
+window.__CLAUDE_EXPLODE__ = (v, snap = true) => { setExplode(Number(v), snap); return window.__CLAUDE_STATE__(); };
+window.__CLAUDE_COLOR__ = hex => { applyTint(hex); return window.__CLAUDE_STATE__(); };
+window.__CLAUDE_IDLE__ = on => {
+  state.idleOn = !!on; btnIdle.classList.toggle('is-active', state.idleOn);
+  return window.__CLAUDE_STATE__();
+};
+window.__CLAUDE_MOTION__ = () => ({
+  ready: !!window.__CLAUDE_READY__,
+  action: state.action ? state.action.name : 'idle',
+  idle: state.idleOn,
+  y: state.actor ? +state.actor.position.y.toFixed(3) : 0,
+  rx: state.actor ? +state.actor.rotation.x.toFixed(3) : 0,
+  ry: state.actor ? +state.actor.rotation.y.toFixed(3) : 0,
+  sy: state.actor ? +state.actor.scale.y.toFixed(3) : 1,
+});
+
+// ---------- loop
+const clock = new THREE.Clock();
+function tick(){
+  requestAnimationFrame(tick);
+  const dt = Math.min(0.05, clock.getDelta());
+  if (state.autoRotate && !state.dragging) state.targetYaw += ROT_SPEED * dt;
+  const k = 1 - Math.exp(-dt * 10);
+  state.yaw += (state.targetYaw - state.yaw) * k;
+  state.pitch += (state.targetPitch - state.pitch) * k;
+  state.dist += (state.targetDist - state.dist) * k;
+
+  if (Math.abs(state.explode - state.explodeTarget) > 0.0005){
+    state.explode += (state.explodeTarget - state.explode) * (1 - Math.exp(-dt * 8));
+    if (Math.abs(state.explode - state.explodeTarget) <= 0.001) state.explode = state.explodeTarget;
+    explodeRange.value = String(Math.round(state.explode * 100));
+    explodeVal.textContent = Math.round(state.explode * 100) + '%';
+    btnExplode.classList.toggle('is-active', state.explode > 0.5);
+    applyPartPositions();
+  }
+  applyCamera();
+
+  const now = performance.now() / 1000;
+  let y = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1;
+
+  // idle: breathing + slow sway
+  if (state.ready && state.idleOn){
+    const it = Math.max(0, now - state.readyAt);
+    let env = Math.min(1, it / BREATH.ramp);
+    env = env * env * (3 - 2 * env);
+    const br = Math.sin((it * Math.PI * 2) / BREATH.period) * env;
+    y += Math.sin(it * 1.45) * 0.010 * env;
+    ry += Math.sin(it * 0.52) * 0.055 * env;
+    rz += Math.sin(it * 0.74) * 0.012 * env;
+    sy *= 1 + 0.006 * br;
+    sx *= 1 - 0.003 * br;
+    sz *= 1 - 0.003 * br;
+  }
+
+  // entrance
+  if (state.entrance && state.entrance.t < state.entrance.dur){
+    state.entrance.t = Math.min(state.entrance.dur, state.entrance.t + dt);
+    const u = state.entrance.t / state.entrance.dur;
+    const eo = easeOutCubic(u), eb = easeOutBack(u);
+    y += (1 - eo) * 0.26;
+    ry += (1 - eo) * -0.40;
+    const sc = 0.76 + 0.24 * eb;
+    sx *= sc; sy *= sc; sz *= sc;
+  }
+
+  // whole-model actions
+  if (state.action){
+    state.action.t += dt;
+    const u = Math.min(1, state.action.t / state.action.dur);
+    if (state.action.name === 'hop'){
+      const air = Math.pow(Math.max(0, Math.sin(Math.PI * u)), 0.9);
+      y += 0.17 * air;
+      const st = 0.045 * air;
+      sy *= 1 + st; sx *= 1 - st * 0.5; sz *= 1 - st * 0.5;
+      if (u > 0.78){
+        const sq = Math.sin((u - 0.78) / 0.22 * Math.PI) * 0.055;
+        sy -= sq; sx += sq * 0.6; sz += sq * 0.6;
+      }
+    } else if (state.action.name === 'spin'){
+      ry += Math.PI * 2 * easeInOutCubic(u);
+      y += Math.sin(Math.PI * u) * 0.045;
+      const sc = 1 + Math.sin(Math.PI * u) * 0.025;
+      sx *= sc; sy *= sc; sz *= sc;
+    } else if (state.action.name === 'bow'){
+      const s = Math.sin(Math.PI * u);
+      rx += 0.19 * s;
+      y -= 0.02 * s;
+    }
+    if (u >= 1){
+      state.action = null;
+      highlightAction(null);
+    }
+  }
+
+  if (state.actor){
+    state.actor.position.y = y + state.explode * 0.56;
+    state.actor.rotation.set(rx, ry, rz);
+    state.actor.scale.set(sx, sy, sz);
+  }
+
+  if (state.pulseT < state.pulseDur){
+    state.pulseT = Math.min(state.pulseDur, state.pulseT + dt);
+    const p = state.pulseT / state.pulseDur;
+    ring.scale.setScalar(1 + 0.28 * easeOutCubic(p));
+    ring.material.opacity = 0.38 * (1 - 0.85 * p);
+  } else {
+    ring.scale.setScalar(1);
+    ring.material.opacity = 0.38 + Math.sin(now * 1.1) * 0.04;
+  }
+  ring.rotation.z += dt * 0.15;
+  renderer.render(scene, camera);
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.setSize(innerWidth, innerHeight, false);
+});
+
+setView('three');
+tick();
+
+</script>
+</body>
+</html>
