@@ -205,7 +205,7 @@
     <section class="hero">
       <p class="eyebrow">4 NEUTRAL TEMPLATES + 2 TRIBUTES</p>
       <h1>会走进任何 <em>Space</em> 的角色。</h1>
-      <p class="lede">一套统一接口，四种中性原型，外加两个限定还原角色：千问大小姐（Q版 Hunyuan 模型）与大肥鱼鲸鱼娘（14 部件 Q 版）。前四种由代码程序化构建，后两种加载最终 GLB 资产，共用同一套动作、气泡与场景接口。</p>
+      <p class="lede">一套统一接口，四种中性原型，外加两个限定还原角色：千问大小姐（22 部件 Q 版 Hunyuan 模型）与大肥鱼鲸鱼娘（14 部件 Q 版）。前四种由代码程序化构建，后两种加载最终 GLB 资产，共用同一套动作、气泡与场景接口。</p>
     </section>
 
     <nav class="roster" id="roster" aria-label="角色原型"></nav>
@@ -267,7 +267,7 @@
   if (loaderLabel) loaderLabel.textContent = 'LOADING TRIBUTE ASSETS';
   window.__HUB_READY__ = false;
   Promise.all([
-    loadGlb('./assets/qwen-chibi-hunyuan/qwen_chibi.glb'),
+    loadGlb('./assets/qwen-chibi-parts/qwen_chibi_parts.glb'),
     loadGlb('./assets/dafeiyu-chibi/dafeiyu_chibi.glb')
   ]).then(function (results) {
     start(results[0].scene, results[1].scene);
@@ -505,7 +505,7 @@
     quadruped: ['（尾巴轻轻扫过地面）', '嗅到一点新鲜的风。', '（歪头看向你）', '背鞍已经系好了。'],
     spirit: ['这里的灯光很温柔。', '（金环转了一圈）', '我听见远处的回声。', '光会替我记住这一刻。'],
     mech: ['系统在线，随时可以出发。', '扫描完成：空间状态良好。', 'LED 面板闪了一下。', '能量核心运行正常。'],
-    qwen: ['本小姐今日也在营业中，有什么要帮忙的？', '扇子一开，难题退散。', '这是 10 万面的最终版千问大小姐。', '叫我大小姐就好。'],
+    qwen: ['本小姐今日也在营业中，有什么要帮忙的？', '扇子一开，难题退散。', '22 个部件，折扇、流苏都能单独看。', '叫我大小姐就好。'],
     dafeiyu: ['（鲸尾轻轻摆了摆）', '大肥鱼今天也在摸鱼营业中。', '尾巴是独立部件，摆起来不会崩。', 'DeepSeek 同人二创，记得看授权哦。', '（慢悠悠转了个小圈）']
   };
   var reactionCursor = { humanoid: 0, quadruped: 0, spirit: 0, mech: 0, qwen: 0, dafeiyu: 0 };
@@ -574,7 +574,7 @@
     if (detailLink) {
       if (a.detail) {
         detailLink.href = a.detail;
-        detailLink.textContent = active.kind === 'qwen' ? '打开千问终版展示页 ↗' : '打开大肥鱼分件展示页 ↗';
+        detailLink.textContent = active.kind === 'qwen' ? '打开千问分件展示页 ↗' : '打开大肥鱼分件展示页 ↗';
         detailLink.style.display = 'inline-flex';
       } else {
         detailLink.style.display = 'none';

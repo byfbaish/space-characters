@@ -108,7 +108,7 @@
     },
     qwen: {
       id: 'qwen', name: '千问大小姐', code: 'DAXIAOJIE · Q-05', title: '限定还原', tag: '千问 / Q版 3D',
-      desc: '千问大小姐 Q 版最终 3D 模型：混元 3D 以三视图生成，Blender 减面到 10 万面、1K 贴图。无骨骼单网格，以整模程序化演出呈现呼吸浮动、弹跳、旋身与行礼；非官方二创。',
+      desc: '千问大小姐 Q 版最终 3D 模型：由混元 3D 预拆分模型整理为 22 个独立部件、99,991 三角面、3 张 1K 贴图。无骨骼，支持部件高亮 / 换色 / 隐藏与拆解装配，并以整模程序化演出呈现呼吸、弹跳、旋身与行礼；非官方二创。',
       actions: COMMON_ACTIONS.concat(['fan', 'curtsy', 'spin', 'sip', 'wink']),
       extras: ['fan', 'curtsy', 'spin', 'sip', 'wink'],
       height: 1.30,

@@ -6,8 +6,8 @@ Defaults follow the project standard: ~100,000 triangles, 1024px textures, GLB o
 Usage (system Python with Pillow; Blender 5.2.6 installed at default path):
   python tools/hunyuan/optimize_glb.py ^
       --input  C:\\Users\\...\\Downloads\\chibiv1-hunyuan.glb ^
-      --out    assets/qwen-chibi-hunyuan/qwen_chibi.glb ^
-      --blend  assets/qwen-chibi-hunyuan/qwen_chibi_hunyuan.blend
+      --out    assets/qwen-chibi-parts/qwen_chibi_parts.glb ^
+      --blend  assets/qwen-chibi-parts/qwen_chibi_parts.blend
 
 Notes:
   * Texture roles (baseColor / metallicRoughness / normal) are resolved from the glTF

@@ -3,7 +3,7 @@
 统一的 3D 角色展示与接入页：四个代码程序化原型（行者 / 灵兽 / 星灯 / 机偶）+ 两个最终 GLB 限定还原角色（千问大小姐 Q 版、大肥鱼鲸鱼娘 Q 版），共用同一套 SpaceActors 动作、气泡、换皮与场景接口。
 
 - 在线主页：<https://byfbaish.github.io/space-characters/>（`index.html`）
-- 千问终版展示页：<https://byfbaish.github.io/space-characters/hunyuan.html>
+- 千问分件展示页：<https://byfbaish.github.io/space-characters/hunyuan.html>
 - 大肥鱼分件展示页：<https://byfbaish.github.io/space-characters/dafeiyu.html>
 - 仓库：<https://github.com/byfbaish/space-characters>
 
@@ -11,7 +11,7 @@
 
 - 四个程序化中性模板：人形「行者」、四足「灵兽」、悬浮灵体「星灯」、机械体「机偶」，支持完整动作语义与换皮。
 - 两个限定还原角色插槽：
-  - **千问大小姐**：`assets/qwen-chibi-hunyuan/qwen_chibi.glb`，10 万面 / 单网格 / 1K 贴图，整模刚性演出（待机呼吸浮动、弹跳、旋身、行礼等）。
+  - **千问大小姐**：`assets/qwen-chibi-parts/qwen_chibi_parts.glb`，22 个独立部件 / 99,991 三角面 / 3 × 1K 贴图，整模刚性演出（待机呼吸浮动、弹跳、旋身、行礼等）。
   - **大肥鱼鲸鱼娘**：`assets/dafeiyu-chibi/dafeiyu_chibi.glb`，14 个独立部件 / 99,995 三角面 / 3 × 1K 贴图，待机时鲸尾绕尾根轻摆 + 整体呼吸，另支持摇尾、旋身、跳跃等整模动作。
 - 点击舞台角色或左侧名单可选中、互动气泡；支持「聚焦 / 合览」与移动端聚焦视图。
 - 选中千问或大肥鱼时，信息区提供「打开完整展示页」入口，可跳转对应详情页。
@@ -21,10 +21,12 @@
 
 ### 千问大小姐 · Q版（`hunyuan.html`）
 
-- 混元 3D 以正 / 侧 / 背三视图生成，Blender 减面到 100,000 面 / 1K 贴图，静态单网格无骨骼。
-- 详情页支持视角切换、自动旋转、呼吸摆身待机、弹跳 / 转圈 / 行礼整模演出。
-- 调试钩子：`__QWEN_READY__`、`__QWEN_ERROR__`、`__QWEN_PLAY__(action)`。
-- 资产：`assets/qwen-chibi-hunyuan/qwen_chibi.glb`（5.26 MB）、`qwen_chibi_hunyuan.blend`、`preview_*.jpg`。
+- 由混元 3D 预拆分模型（18 节点 / 约 199.4 万三角面 / 2K×3 贴图）整理而来；修正混合部件并重拆为 22 个独立部件，再由 Blender 统一减面到 99,991 三角面 / 1K 贴图。
+- 混合部件重拆：原 `part_8` 皮肤组按高度拆为头·脸（`part_8`）、双手（`part_18`）、双脚（`part_19`）；原 `part_16` 中混入的左眼眼线 / 睫毛拆为 `part_20`；原 `part_17` 中混入的右耳坠拆为 `part_21`。
+- 22 个独立部件节点：`part_0 … part_21`，点击模型或右侧列表高亮、换色、隐藏/显示；支持拆解 / 装配按钮与 0–100% 滑杆、正面 / 3/4 / 侧面 / 背面视角、自动旋转、移动端底部「部件」面板。
+- 整模无骨骼刚性演出：呼吸待机、弹跳、转圈、行礼；不绑骨、不做蒙皮顶点变形。
+- 调试钩子：`__QWEN_READY__`、`__QWEN_ERROR__`、`__QWEN_STATE__()`、`__QWEN_SELECT__(id)`、`__QWEN_EXPLODE__(v,snap)`、`__QWEN_COLOR__(hex)`、`__QWEN_IDLE__(bool)`、`__QWEN_MOTION__()`、`__QWEN_PLAY__(action)`。
+- 资产：`assets/qwen-chibi-parts/qwen_chibi_parts.glb`（22 节点 / 99,991 三角面 / 3 × 1K 贴图 / 5.72 MB）、`qwen_chibi_parts.blend`、`preview_*.jpg`。
 
 ### 大肥鱼鲸鱼娘（`dafeiyu.html`）
 
@@ -42,7 +44,7 @@
 ```text
 space-characters/
 ├── index.html                  主页：4 个中性原型 + 千问 / 大肥鱼两个 GLB 插槽
-├── hunyuan.html                千问大小姐 Q 版终版展示页
+├── hunyuan.html                千问大小姐 Q 版 22 部件展示页
 ├── dafeiyu.html                大肥鱼鲸鱼娘分件展示页
 ├── space-actors.js             由 src/*.js 拼接构建的 SpaceActors 单文件库（v1.4.0）
 ├── src/                        SpaceActors 源码与 build.py
@@ -56,7 +58,7 @@ space-characters/
 │   ├── 60_runtime.js           Actor / Library 运行时与场景环境
 │   └── build.py                拼接生成 ../space-actors.js
 ├── assets/
-│   ├── qwen-chibi-hunyuan/     千问大小姐最终 Hunyuan GLB、.blend、预览图
+│   ├── qwen-chibi-parts/       千问大小姐 22 部件 GLB、.blend、预览图
 │   └── dafeiyu-chibi/          大肥鱼鲸鱼娘 14 部件 GLB、.blend、预览图
 ├── vendor/
 │   ├── three.min.js            Three.js r158 UMD（主页经典脚本用）
@@ -94,4 +96,22 @@ python tools/hunyuan/optimize_parts.py \
 
 `--split-shells SRC:DST:索引…` 按连通壳体拆出独立部件；索引为该部件内按三角面数降序排列的下标。
 
-> 旧中间版本（`qwen.html`、`chibi.html`、`blender.html`、`assets/qwen-chibi/`、旧程序化 qwen/qwenChibi 源码）已清理，不在当前仓库中。
+## 复现千问大小姐 22 部件 GLB
+
+需要 Blender 5.2.6 与系统 Python + Pillow。先重拆混合部件，再用同一条 optimize 流水线减面到 10 万面 / 1K：
+
+```bash
+blender --background --python tools/hunyuan/presplit_qwen_parts.py -- \
+  --input "C:/Users/伯云飞/Downloads/千问大小姐-组件预拆分.glb" \
+  --out "C:/Users/伯云飞/Downloads/qwen_parts_clean.glb"
+
+python tools/hunyuan/optimize_parts.py \
+  --input "C:/Users/伯云飞/Downloads/qwen_parts_clean.glb" \
+  --out assets/qwen-chibi-parts/qwen_chibi_parts.glb \
+  --blend assets/qwen-chibi-parts/qwen_chibi_parts.blend \
+  --tris 100000 --tex 1024 --name QwenChibiParts
+```
+
+`presplit_qwen_parts.py` 的壳体选择阈值按当前混元预拆分源模型标定；换源模型时需先核对壳体索引与分区。
+
+> 旧中间版本（`qwen.html`、`chibi.html`、`blender.html`、`assets/qwen-chibi/`、`assets/qwen-chibi-hunyuan/` 单网格旧版、旧程序化 qwen/qwenChibi 源码）已清理，不在当前仓库中。
